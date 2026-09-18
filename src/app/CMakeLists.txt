@@ -25,6 +25,7 @@ target_link_libraries(main PRIVATE h5fortran)
 
 target_link_libraries(main PRIVATE static_library_1)
 target_link_libraries(main PRIVATE integral_generator)
+target_link_libraries(main PRIVATE oscillation_integral)
 target_link_libraries(main
   PUBLIC
     flags_features

@@ -13,6 +13,10 @@ set(SRC_FILES
 
   src/2d_integral/integrating_surf_uniform_bilinear.f90
   src/2d_integral/imp/integrating_surf_uniform_bilinear_impl.f90
+
+  src/2d_integral/integrating_surf_uniform_bicubic.f90
+  src/2d_integral/imp/integrating_surf_uniform_bicubic_impl.f90
+  src/2d_integral/imp/integrating_surf_uniform_bicubic2_impl.f90
 )
 
 include(../../../cmake/for_libraries/generate_library_with_namespace.cmake)
