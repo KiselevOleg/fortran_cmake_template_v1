@@ -359,3 +359,6 @@ and hdf5 that is its dependency [hdf5](https://github.com/HDFGroup/hdf5.git)
 
 - fortran-regex for regular expression tools.
 [fortran_regex](https://github.com/perazz/fortran-regex.git)
+
+- fortran-standart-library for standard algorithms implementatons.
+[fortran-standart-library](https://github.com/fortran-lang/stdlib)

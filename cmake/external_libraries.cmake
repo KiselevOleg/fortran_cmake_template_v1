@@ -124,3 +124,27 @@ file(COPY
   "${CMAKE_SOURCE_DIR}/external_dependencies/fortran-regex/build/release/include/"
   DESTINATION "${ALL_EXTERNAL_INCLUDE_DIR}"
 )
+
+# ==========================================================
+# FORTRAN_STDLIB
+# ==========================================================
+
+list(APPEND CMAKE_PREFIX_PATH
+    "${CMAKE_SOURCE_DIR}/external_dependencies/stdlib/install"
+)
+find_package(BLAS REQUIRED)
+find_package(LAPACK REQUIRED)
+find_package(fortran_stdlib REQUIRED)
+
+# add_library(fortran_stdlib INTERFACE IMPORTED GLOBAL)
+# set_target_properties(fortran_stdlib PROPERTIES
+#   IMPORTED_LOCATION
+#     "${CMAKE_SOURCE_DIR}/external_dependencies/stdlib/install/lib/libfortran_stdlib_linalg.a"
+#   INTERFACE_INCLUDE_DIRECTORIES
+#     "${CMAKE_SOURCE_DIR}/external_dependencies/stdlib/install/include/fortran_stdlib/GNU-16.2.1"
+# )
+add_library(fortran-stdlib ALIAS fortran_stdlib::fortran_stdlib)
+file(COPY
+  "${CMAKE_SOURCE_DIR}/external_dependencies/stdlib/install/include/fortran_stdlib/GNU-16.2.1/"
+  DESTINATION "${ALL_EXTERNAL_INCLUDE_DIR}"
+)

@@ -35,6 +35,12 @@ add_external_dependency(jsonfortran_external_dependency_install jsonfortran.sh)
 # install json-fortran (hdf5 files interactions)
 add_external_dependency(h5fortran_external_dependency_install h5fortran.sh)
 
+# install json-fortran (regex expression)
+add_external_dependency(fortran_regex_external_dependency_install fortran_regex.sh)
+
+# install json-fortran (standard library with some usefull operations)
+add_external_dependency(stdlib_external_dependency_install stdlib.sh)
+
 # install all dependencies
 add_custom_target(all_external_dependencies_install)
 add_dependencies(all_external_dependencies_install
@@ -44,4 +50,6 @@ add_dependencies(all_external_dependencies_install
   ford_external_dependency_install
   jsonfortran_external_dependency_install
   h5fortran_external_dependency_install
+  fortran_regex_external_dependency_install
+  stdlib_external_dependency_install
 )
