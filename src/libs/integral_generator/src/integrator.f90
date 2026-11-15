@@ -2,7 +2,7 @@
 !>
 !> a module for integration a complex function by custom built path
 !> with explicit description of path parts
-!> for not standart complex integration
+!> for not standard complex integration
 module integrator
 use integration_template, only: integration_template_obj
 use integration_path_part, only: &
@@ -43,7 +43,7 @@ private
     !> (in this case only visual effect (no side effect in a builder object))
     !>
     !> for confortable inserting new values and not repeating old values
-    !> and replace the standart value for all future path parts
+    !> and replace the standard value for all future path parts
     generic :: last_start => last_start_previous, last_start_new
     procedure, private, pass(this) :: last_end_previous
     procedure, private, pass(this) :: last_end_new
@@ -56,7 +56,7 @@ private
     !> (in this case only visual effect (no side effect in a builder object))
     !>
     !> for confortable inserting new values and not repeating old values
-    !> and replace the standart value for all future path parts
+    !> and replace the standard value for all future path parts
     generic :: last_end => last_end_previous, last_end_new
 
     procedure, pass(this) :: set_boundary_points
