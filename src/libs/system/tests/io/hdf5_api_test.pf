@@ -79,7 +79,7 @@ contains
     integer(i4) :: data_int32(35, 26, 36)
     integer(i8) :: data_int64(30)
     real(sp) :: data_real32(3, 5, 7, 8, 5)
-    real(dp) :: data_real64(3,5, 200)
+    real(dp) :: data_real64(3, 5, 200)
 
     integer(i4) :: attribute_int32
     integer(i8) :: attribute_int64
@@ -505,7 +505,7 @@ contains
     integer(i4) :: data_int32(35, 26, 36)
     integer(i8) :: data_int64(30)
     real(sp) :: data_real32(3, 5, 7, 8, 5)
-    real(dp) :: data_real64(3,5, 200)
+    real(dp) :: data_real64(3, 5, 200)
 
     integer(i4) :: attribute_int32
     integer(i8) :: attribute_int64
@@ -606,7 +606,7 @@ contains
     block
       logical :: exists
 
-      inquire(file=test_file_name, exist=exists)
+      inquire(file = test_file_name, exist = exists)
 
       if (exists) then
         call execute_command_line("rm -f " // test_file_name)

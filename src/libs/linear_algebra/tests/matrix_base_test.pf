@@ -1,0 +1,528 @@
+@test
+module matrix_base_test
+use linear_algebra___matrix_base, only: eye, diag, &
+  is_square, is_symmetric, is_hermitian, is_diagonal, is_skew_symmetric
+use system_exception___exception, only: exception_type, assignment(=), &
+  EXCEPTION_KIND_TYPE_ERROR, EXCEPTION_KIND_TYPE_WARNING, EXCEPTION_KIND_TYPE_INFO, print_exception
+use PFUnit, only: &
+  assertEqual, & ! assertEqual(expected, actual, [tolerance], [message])
+  assertNotEqual, & ! assertNotEqual(expected, actual, [tolerance], [message])
+  assertTrue ! assertTrue(condition, [message])
+use, intrinsic :: iso_fortran_env, only: sp => real32, dp => real64, qp => real128, &
+  i1 => int8, i2 => int16, i4 => int32, i8 => int64
+implicit none (type, external)
+public
+  character(len = *), parameter :: module_name = "lineral_algebra___matrix_base_test"
+contains
+  @test
+  subroutine eye_test()
+  implicit none (type, external)
+    type(exception_type) :: error
+
+    complex(dp), allocatable :: a(:, :)
+
+    integer(i4) :: i, j
+
+    call error%init()
+
+    allocate(a(0_i4, 0_i4))
+    call eye(0_i4, a, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual(&
+      expected = [0_i4, 0_i4], &
+      actual = shape(a), &
+      message = "incorrect result" &
+    )
+    call assertTrue( &
+      condition = all([( &
+        all( &
+          a(i,:) == &
+          merge((1.0_dp, 0.0_dp), (0.0_dp, 0.0_dp), [(j == i, j = 1_i4, size(a, dim = 1_i4))]) &
+        ) &
+      , i = 1_i4, size(a, dim = 1_i4))]), &
+      message = "incorrect result" &
+    )
+
+    deallocate(a)
+    allocate(a(1_i4, 1_i4))
+    call eye(1_i4, a, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual(&
+      expected = [1_i4, 1_i4], &
+      actual = shape(a), &
+      message = "incorrect result" &
+    )
+    call assertTrue( &
+      condition = all([( &
+        all( &
+          a(i,:) == &
+          merge((1.0_dp, 0.0_dp), (0.0_dp, 0.0_dp), [(j == i, j = 1_i4, size(a, dim = 1_i4))]) &
+        ) &
+      , i = 1_i4, size(a, dim = 1_i4))]), &
+      message = "incorrect result" &
+    )
+
+    deallocate(a)
+    allocate(a(5_i4, 5_i4))
+    call eye(5_i4, a, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual(&
+      expected = [5_i4, 5_i4], &
+      actual = shape(a), &
+      message = "incorrect result" &
+    )
+    call assertTrue( &
+      condition = all([( &
+        all( &
+          a(i,:) == &
+          merge((1.0_dp, 0.0_dp), (0.0_dp, 0.0_dp), [(j == i, j = 1_i4, size(a, dim = 1_i4))]) &
+        ) &
+      , i = 1_i4, size(a, dim = 1_i4))]), &
+      message = "incorrect result" &
+    )
+
+    deallocate(a)
+    allocate(a(10_i4, 10_i4))
+    call eye(10_i4, a, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual(&
+      expected = [10_i4, 10_i4], &
+      actual = shape(a), &
+      message = "incorrect result" &
+    )
+    call assertTrue( &
+      condition = all([( &
+        all( &
+          a(i,:) == &
+          merge((1.0_dp, 0.0_dp), (0.0_dp, 0.0_dp), [(j == i, j = 1_i4, size(a, dim = 1_i4))]) &
+        ) &
+      , i = 1_i4, size(a, dim = 1_i4))]), &
+      message = "incorrect result" &
+    )
+
+    call check_if_error_is_not_thrown(error)
+  end subroutine eye_test
+
+  @test
+  subroutine diag_test()
+  implicit none (type, external)
+    type(exception_type) :: error
+
+    complex(dp), allocatable :: d(:)
+    complex(dp), allocatable :: a(:, :)
+
+    integer(i4) :: i, j
+
+    call error%init()
+
+    allocate(d(0_i4), a(0_i4, 0_i4))
+    call diag(d, a, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual(&
+      expected = [0_i4, 0_i4], &
+      actual = shape(a), &
+      message = "incorrect result" &
+    )
+    call assertTrue( &
+      condition = all([( &
+        all( &
+          a(i,:) == &
+          merge(d(i), (0.0_dp, 0.0_dp), [(j == i, j = 1_i4, size(a, dim = 1_i4))]) &
+        ) &
+      , i = 1_i4, size(a, dim = 1_i4))]), &
+      message = "incorrect result" &
+    )
+
+    d = [3.0_dp]
+    deallocate(a)
+    allocate(a(1_i4, 1_i4))
+    call diag(d, a, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual(&
+      expected = [1_i4, 1_i4], &
+      actual = shape(a), &
+      message = "incorrect result" &
+    )
+    call assertTrue( &
+      condition = all([( &
+        all( &
+          a(i,:) == &
+          merge(d(i), (0.0_dp, 0.0_dp), [(j == i, j = 1_i4, size(a, dim = 1_i4))]) &
+        ) &
+      , i = 1_i4, size(a, dim = 1_i4))]), &
+      message = "incorrect result" &
+    )
+
+
+    d = [3.0_dp, 2.0_dp, 7.0_dp, 0.0_dp, - 1.0_dp]
+    deallocate(a)
+    allocate(a(size(d), size(d)))
+    call diag(d, a, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual(&
+      expected = [5_i4, 5_i4], &
+      actual = shape(a), &
+      message = "incorrect result" &
+    )
+    call assertTrue( &
+      condition = all([( &
+        all( &
+          a(i,:) == &
+          merge(d(i), (0.0_dp, 0.0_dp), [(j == i, j = 1_i4, size(a, dim = 1_i4))]) &
+        ) &
+      , i = 1_i4, size(a, dim = 1_i4))]), &
+      message = "incorrect result" &
+    )
+
+    d = [3.0_dp, 2.0_dp, 7.0_dp, 0.0_dp, - 1.0_dp, 3.0_dp, 2.0_dp, 7.0_dp, 0.0_dp, - 1.0_dp]
+    deallocate(a)
+    allocate(a(size(d), size(d)))
+    call diag(d, a, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual(&
+      expected = [10_i4, 10_i4], &
+      actual = shape(a), &
+      message = "incorrect result" &
+    )
+    call assertTrue( &
+      condition = all([( &
+        all( &
+          a(i,:) == &
+          merge(d(i), (0.0_dp, 0.0_dp), [(j == i, j = 1_i4, size(a, dim = 1_i4))]) &
+        ) &
+      , i = 1_i4, size(a, dim = 1_i4))]), &
+      message = "incorrect result" &
+    )
+
+    call check_if_error_is_not_thrown(error)
+  end subroutine diag_test
+
+  @test
+  subroutine is_square_test()
+  implicit none (type, external)
+    type(exception_type) :: error
+
+    complex(dp), parameter :: k = (1.0_dp, 3.0_dp)
+
+    call assertTrue( &
+      condition = is_square( &
+      reshape([ &
+        + 1.0_dp, + 4.0_dp, - 1.0_dp, &
+        - 2.0_dp, + 0.0_dp, - 1.0_dp, &
+        + 3.0_dp, + 1.0_dp, + 4.0_dp &
+      ] * k, [3_i4, 3_i4], order = [2_i4, 1_i4]) &
+      ), &
+      message = "incorrect result" &
+    )
+    call assertTrue( &
+      condition = .not. is_square( &
+      reshape([ &
+        + 1.0_dp, + 4.0_dp, - 1.0_dp, + 0.0_dp, &
+        - 2.0_dp, + 0.0_dp, - 1.0_dp, - 1.0_dp, &
+        + 3.0_dp, + 1.0_dp, + 4.0_dp, + 7.0_dp &
+      ] * k, [4_i4, 3_i4], order = [2_i4, 1_i4]) &
+      ), &
+      message = "incorrect result" &
+    )
+    call assertTrue( &
+      condition = is_square( &
+      reshape([ &
+        + 1.0_dp &
+      ] * k, [1_i4, 1_i4], order = [2_i4, 1_i4]) &
+      ), &
+      message = "incorrect result" &
+    )
+    block
+      complex(dp) :: empty_matrix(0_i4, 0_i4)
+      call assertTrue( &
+        condition = is_square( &
+          empty_matrix &
+        ), &
+        message = "incorrect result" &
+      )
+    end block
+  end subroutine is_square_test
+  @test
+  subroutine is_symmetric_test()
+  implicit none (type, external)
+    type(exception_type) :: error
+
+    complex(dp), parameter :: k = (1.0_dp, 3.0_dp)
+
+    call assertTrue( &
+      condition = is_symmetric( &
+      reshape([ &
+        + 1.0_dp, + 4.0_dp, - 1.0_dp, &
+        + 4.0_dp, + 0.0_dp, - 1.0_dp, &
+        - 1.0_dp, - 1.0_dp, + 4.0_dp &
+      ] * k, [3_i4, 3_i4], order = [2_i4, 1_i4]) &
+      ), &
+      message = "incorrect result" &
+    )
+    call assertTrue( &
+      condition = .not. is_symmetric( &
+      reshape([ &
+        + 1.0_dp, + 4.0_dp, - 1.0_dp, &
+        - 2.0_dp, + 0.0_dp, - 1.0_dp, &
+        + 3.0_dp, + 1.0_dp, + 4.0_dp &
+      ] * k, [3_i4, 3_i4], order = [2_i4, 1_i4]) &
+      ), &
+      message = "incorrect result" &
+    )
+    call assertTrue( &
+      condition = .not. is_symmetric( &
+      reshape([ &
+        + 1.0_dp, + 4.0_dp, - 1.0_dp, + 0.0_dp, &
+        - 2.0_dp, + 0.0_dp, - 1.0_dp, - 1.0_dp, &
+        + 3.0_dp, + 1.0_dp, + 4.0_dp, + 7.0_dp &
+      ] * k, [4_i4, 3_i4], order = [2_i4, 1_i4]) &
+      ), &
+      message = "incorrect result" &
+    )
+    call assertTrue( &
+      condition = is_symmetric( &
+      reshape([ &
+        + 1.0_dp &
+      ] * k, [1_i4, 1_i4], order = [2_i4, 1_i4]) &
+      ), &
+      message = "incorrect result" &
+    )
+    block
+      complex(dp) :: empty_matrix(0_i4, 0_i4)
+      call assertTrue( &
+        condition = is_symmetric( &
+          empty_matrix &
+        ), &
+        message = "incorrect result" &
+      )
+    end block
+  end subroutine is_symmetric_test
+  @test
+  subroutine is_hermitian_test()
+  implicit none (type, external)
+    type(exception_type) :: error
+
+    complex(dp), parameter :: k = (1.0_dp, 3.0_dp)
+
+    call assertTrue( &
+      condition = is_hermitian( &
+      reshape([ &
+        + 1.0_dp * (1.0_dp, 0.0_dp), + 4.0_dp * k, - 1.0_dp * k, &
+        + 4.0_dp * conjg(k), + 0.0_dp * (1.0_dp, 0.0_dp), - 1.0_dp * k, &
+        - 1.0_dp * conjg(k), - 1.0_dp * conjg(k), + 4.0_dp * (1.0_dp, 0.0_dp) &
+      ], [3_i4, 3_i4], order = [2_i4, 1_i4]) &
+      ), &
+      message = "incorrect result" &
+    )
+    call assertTrue( &
+      condition = .not. is_hermitian( &
+      reshape([ &
+        + 1.0_dp, + 4.0_dp, - 1.0_dp, &
+        - 2.0_dp, + 0.0_dp, - 1.0_dp, &
+        + 3.0_dp, + 1.0_dp, + 4.0_dp &
+      ] * k, [3_i4, 3_i4], order = [2_i4, 1_i4]) &
+      ), &
+      message = "incorrect result" &
+    )
+    call assertTrue( &
+      condition = .not. is_hermitian( &
+      reshape([ &
+        + 1.0_dp, + 4.0_dp, - 1.0_dp, + 0.0_dp, &
+        - 2.0_dp, + 0.0_dp, - 1.0_dp, - 1.0_dp, &
+        + 3.0_dp, + 1.0_dp, + 4.0_dp, + 7.0_dp &
+      ] * k, [4_i4, 3_i4], order = [2_i4, 1_i4]) &
+      ), &
+      message = "incorrect result" &
+    )
+    call assertTrue( &
+      condition = .not. is_hermitian( &
+      reshape([ &
+        + 1.0_dp &
+      ] * k, [1_i4, 1_i4], order = [2_i4, 1_i4]) &
+      ), &
+      message = "incorrect result" &
+    )
+    call assertTrue( &
+      condition = is_hermitian( &
+      reshape([ &
+        + 1.0_dp &
+      ] * (1.0_dp, 0.0_dp), [1_i4, 1_i4], order = [2_i4, 1_i4]) &
+      ), &
+      message = "incorrect result" &
+    )
+    block
+      complex(dp) :: empty_matrix(0_i4, 0_i4)
+      call assertTrue( &
+        condition = is_hermitian( &
+          empty_matrix &
+        ), &
+        message = "incorrect result" &
+      )
+    end block
+  end subroutine is_hermitian_test
+  @test
+  subroutine is_diagonal_test()
+  implicit none (type, external)
+    type(exception_type) :: error
+
+    complex(dp), parameter :: k = (1.0_dp, 3.0_dp)
+
+    call assertTrue( &
+      condition = is_diagonal( &
+      reshape([ &
+        + 1.0_dp, + 0.0_dp, + 0.0_dp, &
+        + 0.0_dp, + 0.0_dp, + 0.0_dp, &
+        + 0.0_dp, + 0.0_dp, + 4.0_dp &
+      ] * k, [3_i4, 3_i4], order = [2_i4, 1_i4]) &
+      ), &
+      message = "incorrect result" &
+    )
+    call assertTrue( &
+      condition = .not. is_diagonal( &
+      reshape([ &
+        + 1.0_dp, + 4.0_dp, - 1.0_dp, &
+        - 2.0_dp, + 0.0_dp, - 1.0_dp, &
+        + 3.0_dp, + 1.0_dp, + 4.0_dp &
+      ] * k, [3_i4, 3_i4], order = [2_i4, 1_i4]) &
+      ), &
+      message = "incorrect result" &
+    )
+    call assertTrue( &
+      condition = .not. is_diagonal( &
+      reshape([ &
+        + 1.0_dp, + 4.0_dp, - 1.0_dp, + 0.0_dp, &
+        - 2.0_dp, + 0.0_dp, - 1.0_dp, - 1.0_dp, &
+        + 3.0_dp, + 1.0_dp, + 4.0_dp, + 7.0_dp &
+      ] * k, [4_i4, 3_i4], order = [2_i4, 1_i4]) &
+      ), &
+      message = "incorrect result" &
+    )
+    call assertTrue( &
+      condition = is_diagonal( &
+      reshape([ &
+        + 1.0_dp &
+      ] * k, [1_i4, 1_i4], order = [2_i4, 1_i4]) &
+      ), &
+      message = "incorrect result" &
+    )
+    call assertTrue( &
+      condition = is_diagonal( &
+      reshape([ &
+        + 1.0_dp &
+      ] * (1.0_dp, 0.0_dp), [1_i4, 1_i4], order = [2_i4, 1_i4]) &
+      ), &
+      message = "incorrect result" &
+    )
+    block
+      complex(dp) :: empty_matrix(0_i4, 0_i4)
+      call assertTrue( &
+        condition = is_diagonal( &
+          empty_matrix &
+        ), &
+        message = "incorrect result" &
+      )
+    end block
+  end subroutine is_diagonal_test
+  @test
+  subroutine is_skew_symmetric_test()
+  implicit none (type, external)
+    type(exception_type) :: error
+
+    complex(dp), parameter :: k = (1.0_dp, 3.0_dp)
+
+    call assertTrue( &
+      condition = is_skew_symmetric( &
+      reshape([ &
+        + 0.0_dp, + 4.0_dp, - 1.0_dp, &
+        - 4.0_dp, + 0.0_dp, - 1.0_dp, &
+        + 1.0_dp, + 1.0_dp, + 0.0_dp &
+      ] * k, [3_i4, 3_i4], order = [2_i4, 1_i4]) &
+      ), &
+      message = "incorrect result" &
+    )
+    call assertTrue( &
+      condition = .not. is_skew_symmetric( &
+      reshape([ &
+        + 1.0_dp, + 4.0_dp, - 1.0_dp, &
+        - 2.0_dp, + 0.0_dp, - 1.0_dp, &
+        + 3.0_dp, + 1.0_dp, + 4.0_dp &
+      ] * k, [3_i4, 3_i4], order = [2_i4, 1_i4]) &
+      ), &
+      message = "incorrect result" &
+    )
+    call assertTrue( &
+      condition = .not. is_skew_symmetric( &
+      reshape([ &
+        + 1.0_dp, + 4.0_dp, - 1.0_dp, + 0.0_dp, &
+        - 2.0_dp, + 0.0_dp, - 1.0_dp, - 1.0_dp, &
+        + 3.0_dp, + 1.0_dp, + 4.0_dp, + 7.0_dp &
+      ] * k, [4_i4, 3_i4], order = [2_i4, 1_i4]) &
+      ), &
+      message = "incorrect result" &
+    )
+    call assertTrue( &
+      condition = .not. is_skew_symmetric( &
+      reshape([ &
+        + 1.0_dp &
+      ] * k, [1_i4, 1_i4], order = [2_i4, 1_i4]) &
+      ), &
+      message = "incorrect result" &
+    )
+    call assertTrue( &
+      condition = is_skew_symmetric( &
+      reshape([ &
+        + 0.0_dp &
+      ] * k, [1_i4, 1_i4], order = [2_i4, 1_i4]) &
+      ), &
+      message = "incorrect result" &
+    )
+    block
+      complex(dp) :: empty_matrix(0_i4, 0_i4)
+      call assertTrue( &
+        condition = is_skew_symmetric( &
+          empty_matrix &
+        ), &
+        message = "incorrect result" &
+      )
+    end block
+  end subroutine is_skew_symmetric_test
+
+
+
+
+
+  subroutine check_if_error_is_not_thrown(error)
+  implicit none (type, external)
+    type(exception_type), intent(in) :: error
+
+    if (error%has_thrown()) then
+      call print_exception(error)
+    end if
+    call assertTrue(.not. error%has_thrown())
+  end subroutine check_if_error_is_not_thrown
+  subroutine check_if_error_is_thrown(error)
+  implicit none (type, external)
+    type(exception_type), intent(in) :: error
+
+    if (error%has_thrown()) then
+      call print_exception(error)
+    end if
+    call assertTrue(error%has_thrown())
+  end subroutine check_if_error_is_thrown
+
+
+
+
+
+  @before
+  subroutine BeforeAll()
+  implicit none (type, external)
+    print *, "srart tests"
+  end subroutine BeforeAll
+
+  @after
+  subroutine AfterAll()
+  implicit none (type, external)
+    print *, "end tests"
+  end subroutine AfterAll
+end module matrix_base_test

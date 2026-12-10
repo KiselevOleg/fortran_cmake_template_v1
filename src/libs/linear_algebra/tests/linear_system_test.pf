@@ -1,0 +1,244 @@
+@test
+module linear_system_test
+use linear_algebra___linear_system, only: linear_system_solver
+use system_exception___exception, only: exception_type, assignment(=), &
+  EXCEPTION_KIND_TYPE_ERROR, EXCEPTION_KIND_TYPE_WARNING, EXCEPTION_KIND_TYPE_INFO, print_exception
+use PFUnit, only: &
+  assertEqual, & ! assertEqual(expected, actual, [tolerance], [message])
+  assertNotEqual, & ! assertNotEqual(expected, actual, [tolerance], [message])
+  assertTrue ! assertTrue(condition, [message])
+use, intrinsic :: iso_fortran_env, only: sp => real32, dp => real64, qp => real128, &
+  i1 => int8, i2 => int16, i4 => int32, i8 => int64
+implicit none (type, external)
+public
+  character(len = *), parameter :: module_name = "lineral_algebra___linear_system_test"
+contains
+  @test
+  subroutine solve_test()
+  implicit none (type, external)
+    type(linear_system_solver) :: solver
+    type(exception_type) :: error
+
+    complex(dp), allocatable :: a(:, :), b(:), x(:)
+
+    integer(i4) :: i, j
+
+    call error%init()
+
+    a = reshape([ &
+      (+ 1.0_dp, + 1.0_dp), (+ 1.0_dp, + 2.0_dp), (+ 1.0_dp, + 3.0_dp), &
+                                                      (+ 2.0_dp, + 0.0_dp), (- 4.0_dp, - 1.0_dp), &
+      (+ 0.0_dp, - 1.0_dp), (+ 2.0_dp, + 1.0_dp), (+ 0.0_dp, + 5.0_dp), &
+                                                      (+ 0.0_dp, + 7.0_dp), (+ 2.0_dp, - 1.0_dp), &
+      (+ 0.0_dp, + 0.0_dp), (+ 1.0_dp, + 0.0_dp), (+ 2.0_dp, + 0.0_dp), &
+                                                      (+ 3.0_dp, + 0.0_dp), (+ 0.0_dp, + 1.0_dp), &
+      (+ 0.0_dp, + 4.0_dp), (+ 0.0_dp, - 4.0_dp), (+ 5.0_dp, - 1.0_dp), &
+                                                      (+ 9.0_dp, + 1.0_dp), (+ 0.0_dp, - 1.0_dp), &
+      (+ 2.0_dp, - 1.0_dp), (+ 2.0_dp, + 1.0_dp), (+ 4.0_dp, + 0.0_dp), &
+                                                      (+ 7.0_dp, - 7.0_dp), (+ 2.0_dp, + 0.0_dp) &
+    ], [5_i4, 5_i4], order =[2_i4, 1_i4])
+    b = [ &
+      (- 2.0_dp, + 8.0_dp), &
+      (+ 0.0_dp, + 11.0_dp), &
+      (+ 6.0_dp, + 0.0_dp), &
+      (+ 19.0_dp, + 0.0_dp), &
+      (+ 5.0_dp, - 11.0_dp) &
+    ]
+    if (allocated(x)) deallocate(x)
+    allocate(x(size(b, 1_i4)))
+    call solver%solve(a, b, x, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = [ &
+        (+ 1.0_dp, + 0.0_dp), &
+        (+ 0.0_dp, + 1.0_dp), &
+        (+ 1.0_dp, + 1.0_dp), &
+        (+ 1.0_dp, - 1.0_dp), &
+        (+ 0.0_dp, - 1.0_dp) &
+      ], &
+      actual = x, &
+      tolerance = 1e-12_dp, &
+      message = "incorrect result" &
+    )
+
+    a = reshape([ &
+      (+ 1.0_dp, + 0.0_dp), (+ 0.0_dp, + 2.0_dp), (+ 2.0_dp, + 3.0_dp), &
+      (+ 4.0_dp, + 0.0_dp), (+ 5.0_dp, + 0.0_dp), (+ 6.0_dp, + 0.0_dp), &
+      (+ 7.0_dp, + 0.0_dp), (+ 8.0_dp, + 0.0_dp), (+ 9.0_dp, + 0.0_dp) &
+    ], [3_i4, 3_i4], order =[2_i4, 1_i4])
+    b = [ &
+      (- 6.0_dp, + 13.0_dp), &
+      (+ 20.0_dp, + 18.0_dp), &
+      (+ 32.0_dp, + 27.0_dp) &
+    ]
+    if (allocated(x)) deallocate(x)
+    allocate(x(size(b, 1_i4)))
+    call solver%solve(a, b, x, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = [ &
+        (+ 1.0_dp, + 0.0_dp), &
+        (+ 2.0_dp, + 0.0_dp), &
+        (+ 1.0_dp, + 3.0_dp) &
+      ], &
+      actual = x, &
+      tolerance = 1e-12_dp, &
+      message = "incorrect result" &
+    )
+
+    a = reshape([ &
+      (+ 1.0_dp, + 0.0_dp), (+ 0.0_dp, + 2.0_dp), (+ 2.0_dp, + 3.0_dp), &
+      (+ 0.0_dp, - 2.0_dp), (+ 5.0_dp, + 0.0_dp), (+ 6.0_dp, + 0.0_dp), &
+      (+ 2.0_dp, - 3.0_dp), (+ 6.0_dp, + 0.0_dp), (+ 9.0_dp, + 0.0_dp) &
+    ], [3_i4, 3_i4], order =[2_i4, 1_i4])
+    b = [ &
+      (- 6.0_dp, + 13.0_dp), &
+      (+ 16.0_dp, + 16.0_dp), &
+      (+ 23.0_dp, + 24.0_dp) &
+    ]
+    if (allocated(x)) deallocate(x)
+    allocate(x(size(b, 1_i4)))
+    call solver%solve(a, b, x, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = [ &
+        (+ 1.0_dp, + 0.0_dp), &
+        (+ 2.0_dp, + 0.0_dp), &
+        (+ 1.0_dp, + 3.0_dp) &
+      ], &
+      actual = x, &
+      tolerance = 1e-12_dp, &
+      message = "incorrect result" &
+    )
+
+    call check_if_error_is_not_thrown(error)
+  end subroutine solve_test
+
+  @test
+  subroutine set_get_min_abs_A_det_test()
+  implicit none (type, external)
+    type(linear_system_solver) :: solver
+    type(exception_type) :: error
+
+    call error%init()
+
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = solver%get_min_abs_A_det(), &
+      actual = 1e-4_dp, &
+      tolerance = 1e-16_dp, &
+      message = "incorrect result" &
+    )
+
+    call solver%set_min_abs_A_det(1e-3_dp, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = solver%get_min_abs_A_det(), &
+      actual = 1e-3_dp, &
+      tolerance = 1e-16_dp, &
+      message = "incorrect result" &
+    )
+
+    call solver%set_min_abs_A_det(1e-7_dp, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = solver%get_min_abs_A_det(), &
+      actual = 1e-7_dp, &
+      tolerance = 1e-16_dp, &
+      message = "incorrect result" &
+    )
+
+    call solver%set_min_abs_A_det(- 1e-7_dp, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+
+    call solver%set_min_abs_A_det(0.0_dp, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+
+    call check_if_error_is_not_thrown(error)
+  end subroutine set_get_min_abs_A_det_test
+  @test
+  subroutine min_abs_A_det_test()
+  use linear_algebra___matrix_base, only: eye, diag, &
+    is_square, is_symmetric, is_hermitian, is_diagonal, is_skew_symmetric
+  implicit none (type, external)
+    type(linear_system_solver) :: solver
+    type(exception_type) :: error
+
+    complex(dp), allocatable :: a(:, :), b(:), x(:)
+
+    call error%init()
+
+    allocate(a(7_i4, 7_i4))
+    allocate(b(size(a, 1_i4)), x(size(a, 1_i4)))
+    call eye(7_i4, a, error)
+
+    a(3_i4, 3_i4) = 1e-3_dp
+    call solver%solve(A, b, x, error)
+    call check_if_error_is_not_thrown(error)
+    a(3_i4, 3_i4) = 1e-9_dp
+    call solver%solve(A, b, x, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+
+    call solver%set_min_abs_A_det(1e-2_dp, error)
+    a(3_i4, 3_i4) = 1e-3_dp
+    call solver%solve(A, b, x, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+    a(3_i4, 3_i4) = 1e-9_dp
+    call solver%solve(A, b, x, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+
+    call solver%set_min_abs_A_det(1e-7_dp, error)
+    a(3_i4, 3_i4) = 1e-3_dp
+    call solver%solve(A, b, x, error)
+    call check_if_error_is_not_thrown(error)
+    a(3_i4, 3_i4) = 1e-6_dp
+    call solver%solve(A, b, x, error)
+    call check_if_error_is_not_thrown(error)
+
+    call check_if_error_is_not_thrown(error)
+  end subroutine min_abs_A_det_test
+
+
+
+
+
+  subroutine check_if_error_is_not_thrown(error)
+  implicit none (type, external)
+    type(exception_type), intent(in) :: error
+
+    if (error%has_thrown()) then
+      call print_exception(error)
+    end if
+    call assertTrue(.not. error%has_thrown())
+  end subroutine check_if_error_is_not_thrown
+  subroutine check_if_error_is_thrown(error)
+  implicit none (type, external)
+    type(exception_type), intent(in) :: error
+
+    if (error%has_thrown()) then
+      call print_exception(error)
+    end if
+    call assertTrue(error%has_thrown())
+  end subroutine check_if_error_is_thrown
+
+
+
+
+
+  @before
+  subroutine BeforeAll()
+  implicit none (type, external)
+    print *, "srart tests"
+  end subroutine BeforeAll
+
+  @after
+  subroutine AfterAll()
+  implicit none (type, external)
+    print *, "end tests"
+  end subroutine AfterAll
+end module linear_system_test

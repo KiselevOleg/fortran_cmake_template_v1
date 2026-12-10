@@ -10,12 +10,20 @@ def delete_incorrect_warning(text: str) -> str:
   for i, line in enumerate(lines):
     if "Warning: Single space after 'print*,' at (1)." in line:
       to_remove.append(i)
+    if "Warning: Missing space after print* at (1)." in line:
+      to_remove.append(i)
     if "Warning: Exactly one space after comment at (1)." in line:
+      to_remove.append(i)
+    if "Warning: At least one space before comment at (1)." in line:
       to_remove.append(i)
 
   for index in reversed(to_remove):
-    if index >= 5:
-      lines = lines[:index-5] + lines[index+1:]
+    size = 1
+    while (index - size >= 0 and not lines[index - size].startswith("Warning: ")):
+      size += 1
+    size -= 1
+    if index >= size:
+      lines = lines[:index-size] + lines[index+1:]
     else:
       lines = lines[index+1:]
 
@@ -43,7 +51,7 @@ if files:
 
   print(res)
 
-  if "Warning" in res:
+  if "\nWarning: " in res:
     raise RuntimeError("Warning Fortran linter: found")
   else:
     print("lint has finished")

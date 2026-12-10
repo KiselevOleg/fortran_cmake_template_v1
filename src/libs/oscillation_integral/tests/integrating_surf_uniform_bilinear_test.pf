@@ -113,7 +113,9 @@ contains
                       N_y = 10_i4 * N_y_i
                       omega_y = 10.0_dp ** omega_y_i
 
-                      call check(f, res_for_f, a_x, b_x, a_y, b_y, N_x, N_y, omega_x, omega_y, eps)
+                      call check( &
+                        f, res_for_f, a_x, b_x, a_y, b_y, N_x, N_y, omega_x, omega_y, eps &
+                      )
                     end do
                   end do
                 end do

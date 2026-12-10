@@ -26,7 +26,7 @@ implicit none (type, external)
 
     this%open_file_type = open_file_type
 
-    select case(open_file_type)
+    select case (open_file_type)
     case (OPEN_FILE_TYPE_READ)
       call this%hdf5_impl%open(filename = file, action = "r", ok = ok)
     case (OPEN_FILE_TYPE_WRITE)

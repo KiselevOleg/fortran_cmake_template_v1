@@ -2,7 +2,7 @@
 !>
 !> a facade module for integration a complex function by custom built path
 !> with explicit description of path parts
-!> for not standart complex integration
+!> for not standard complex integration
 !>
 !> with all premade tools avaible
 !>

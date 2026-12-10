@@ -16,7 +16,7 @@ public
 contains
 
   @test
-  subroutine exception_type_test_standart_usage()
+  subroutine exception_type_test_standard_usage()
   implicit none (type, external)
     type(exception_type) :: error
 
@@ -159,7 +159,7 @@ contains
       call assertEqual(t%get_code(), 1_i4)
       call assertEqual(t%has_cause(), .false.)
     end block
-  end subroutine exception_type_test_standart_usage
+  end subroutine exception_type_test_standard_usage
 
   @test
   subroutine exception_type_thrown_if_and_thrown_if_not_test_common()
