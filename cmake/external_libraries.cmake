@@ -129,11 +129,43 @@ file(COPY
 # FORTRAN_STDLIB
 # ==========================================================
 
+# find_package(BLAS REQUIRED)
+# find_package(LAPACK REQUIRED)
+
+set(MKL_ROOT "${CMAKE_SOURCE_DIR}/external_dependencies/Intel_oneMKL/oneMKL")
+
+# find_library(MKL_INTERFACE
+#     NAMES mkl_intel_lp64
+#     PATHS "${MKL_ROOT}/lib64"
+#     REQUIRED
+# )
+# find_library(MKL_SEQUENTIAL
+#     NAMES mkl_sequential
+#     PATHS "${MKL_ROOT}/lib64"
+#     REQUIRED
+# )
+# find_library(MKL_CORE
+#     NAMES mkl_core
+#     PATHS "${MKL_ROOT}/lib64"
+#     REQUIRED
+# )
+# file(COPY
+#   "${CMAKE_SOURCE_DIR}/external_dependencies/Intel_oneMKL/oneMKL/include/intel64/lp64/"
+#   DESTINATION "${ALL_EXTERNAL_INCLUDE_DIR}"
+# )
+
 list(APPEND CMAKE_PREFIX_PATH
-    "${CMAKE_SOURCE_DIR}/external_dependencies/stdlib/install"
+  "${CMAKE_SOURCE_DIR}/external_dependencies/stdlib/install"
 )
+list(APPEND CMAKE_LIBRARY_PATH
+    "${CMAKE_SOURCE_DIR}/external_dependencies/Intel_oneMKL/oneMKL"
+)
+set(BLA_VENDOR Intel10_64lp_seq)
+set(BLA_STATIC ON)
+set(BLA_SIZEOF_INTEGER 4)
 find_package(BLAS REQUIRED)
 find_package(LAPACK REQUIRED)
+
 find_package(fortran_stdlib REQUIRED)
 
 # add_library(fortran_stdlib INTERFACE IMPORTED GLOBAL)
@@ -144,7 +176,21 @@ find_package(fortran_stdlib REQUIRED)
 #     "${CMAKE_SOURCE_DIR}/external_dependencies/stdlib/install/include/fortran_stdlib/GNU-16.2.1"
 # )
 add_library(fortran-stdlib ALIAS fortran_stdlib::fortran_stdlib)
+# file(COPY
+#   "${CMAKE_SOURCE_DIR}/external_dependencies/stdlib/install/include/fortran_stdlib/GNU-16.2.1/"
+#   DESTINATION "${ALL_EXTERNAL_INCLUDE_DIR}"
+# )
+file(GLOB STDLIB_GNU_DIRS
+  LIST_DIRECTORIES true
+  "${CMAKE_SOURCE_DIR}/external_dependencies/stdlib/install/include/fortran_stdlib/GNU-*"
+)
+list(LENGTH STDLIB_GNU_DIRS STDLIB_GNU_DIRS_COUNT)
+if(NOT STDLIB_GNU_DIRS_COUNT EQUAL 1)
+  message(FATAL_ERROR
+    "Expected exactly one GNU-* directory, found ${STDLIB_GNU_DIRS_COUNT}"
+  )
+endif()
 file(COPY
-  "${CMAKE_SOURCE_DIR}/external_dependencies/stdlib/install/include/fortran_stdlib/GNU-16.2.1/"
+  "${STDLIB_GNU_DIRS}/"
   DESTINATION "${ALL_EXTERNAL_INCLUDE_DIR}"
 )

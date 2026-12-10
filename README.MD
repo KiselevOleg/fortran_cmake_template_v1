@@ -362,3 +362,4 @@ and hdf5 that is its dependency [hdf5](https://github.com/HDFGroup/hdf5.git)
 
 - fortran-standart-library for standard algorithms implementatons.
 [fortran-standart-library](https://github.com/fortran-lang/stdlib)
+with [oneMKL](https://www.intel.com/content/www/us/en/developer/tools/oneapi/onemkl-download.html)
