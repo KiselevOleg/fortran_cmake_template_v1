@@ -74,7 +74,7 @@ implicit none (type, external)
 
     if (this%has_thrown()) then
       block
-        if (.not.associated(this%last_cause)) then
+        if (.not. associated(this%last_cause)) then
           block
             type(exception_type), pointer :: t
 

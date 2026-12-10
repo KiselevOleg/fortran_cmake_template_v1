@@ -68,7 +68,7 @@ implicit none (type, external)
                 p%qxy10 = this%f_xy(i + 1_i4, j)                * (x2 - x1) * (y2 - y1)
                 p%qxy11 = this%f_xy(i + 1_i4, j + 1_i4)         * (x2 - x1) * (y2 - y1)
               case (2_i4)
-                x1 = - this%x(i+ 1_i4)
+                x1 = - this%x(i + 1_i4)
                 x2 = - this%x(i)
                 y1 = this%y(j)
                 y2 = this%y(j + 1_i4)
@@ -245,7 +245,7 @@ implicit none (type, external)
     res = 0.0_dp
 
     associate(ci => (0.0_dp, 1.0_dp))
-      select case(n)
+      select case (n)
       case (0_i4)
         if (abs(dalpha * x) > 0.5_dp) then
           res = ci / x * exp(- ci * x * dalpha) - ci / x

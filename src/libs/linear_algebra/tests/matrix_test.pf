@@ -3,7 +3,7 @@ module matrix_test
 use linear_algebra___matrix, only: trace, norm_matrix, det, inverse, &
     pseudo_inverse_moor_penrose_matrix, eigen_numbers, eigen_numbers_and_vectors, &
 
-    matrix_norm_type_1, matrix_norm_type_2, matrix_norm_type_Frobenius,matrix_norm_type_Infinity, &
+    matrix_norm_type_1, matrix_norm_type_2, matrix_norm_type_Frobenius, matrix_norm_type_Infinity, &
 
     matrix_type_common, matrix_type_hermitian
 use system_exception___exception, only: exception_type, assignment(=), &
@@ -993,7 +993,7 @@ contains
       k1 = (0.27972766938408267_dp, 0.0000000000000000_dp) / &
         (0.043739630196651648_dp, - 0.27628683242114682_dp)
       k2 = (1.0_dp, 0.0_dp)
-      k3 = (-0.45548514431892867_dp, 0.0000000000000000_dp) / &
+      k3 = (- 0.45548514431892867_dp, 0.0000000000000000_dp) / &
         (- 0.035942046807027159_dp, - 0.45406484775476347_dp)
 
       call assertEqual( &

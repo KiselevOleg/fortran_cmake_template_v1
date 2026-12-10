@@ -258,7 +258,7 @@ implicit none (type, external)
                 q21 = this%f(i, j)
                 q22 = this%f(i, j + 1_i4)
 
-                x1 = - this%x(i+ 1_i4)
+                x1 = - this%x(i + 1_i4)
                 x2 = - this%x(i)
                 y1 = this%y(j)
                 y2 = this%y(j + 1_i4)

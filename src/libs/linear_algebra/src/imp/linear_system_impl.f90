@@ -11,7 +11,7 @@ implicit none (type, external)
   use linear_algebra___matrix, only: trace, norm_matrix, det, inverse, &
     pseudo_inverse_moor_penrose_matrix, eigen_numbers, eigen_numbers_and_vectors, &
 
-    matrix_norm_type_1, matrix_norm_type_2, matrix_norm_type_Frobenius,matrix_norm_type_Infinity, &
+    matrix_norm_type_1, matrix_norm_type_2, matrix_norm_type_Frobenius, matrix_norm_type_Infinity, &
 
     matrix_type_common, matrix_type_hermitian
 

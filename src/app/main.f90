@@ -11,7 +11,7 @@ implicit none (type, external)
     type(exception_type) :: exception
 
     call exception%init()
-    call exception%throw_if( &
+    call exception%throw_if ( &
       where = "main", &
       kind_type = EXCEPTION_KIND_TYPE_ERROR, &
       message = "test exception", &
