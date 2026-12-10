@@ -1,0 +1,1092 @@
+@test
+module matrix_test
+use linear_algebra___matrix, only: trace, norm_matrix, det, inverse, &
+    pseudo_inverse_moor_penrose_matrix, eigen_numbers, eigen_numbers_and_vectors, &
+
+    matrix_norm_type_1, matrix_norm_type_2, matrix_norm_type_Frobenius,matrix_norm_type_Infinity, &
+
+    matrix_type_common, matrix_type_hermitian
+use system_exception___exception, only: exception_type, assignment(=), &
+  EXCEPTION_KIND_TYPE_ERROR, EXCEPTION_KIND_TYPE_WARNING, EXCEPTION_KIND_TYPE_INFO, print_exception
+use PFUnit, only: &
+  assertEqual, & ! assertEqual(expected, actual, [tolerance], [message])
+  assertNotEqual, & ! assertNotEqual(expected, actual, [tolerance], [message])
+  assertTrue ! assertTrue(condition, [message])
+use, intrinsic :: iso_fortran_env, only: sp => real32, dp => real64, qp => real128, &
+  i1 => int8, i2 => int16, i4 => int32, i8 => int64
+implicit none (type, external)
+public
+  character(len = *), parameter :: module_name = "lineral_algebra___matrix_test"
+contains
+  @test
+  subroutine trace_test()
+  implicit none (type, external)
+    type(exception_type) :: error
+
+    complex(dp), allocatable :: a(:, :)
+
+    complex(dp), parameter :: k = cmplx(1.0_dp, 3.0_dp, dp)
+    integer(i4) :: i, j
+    complex(dp) :: res
+
+    call error%init()
+
+    a = reshape([ &
+      + 1.0_dp, + 4.0_dp, - 1.0_dp, &
+      - 2.0_dp, + 2.0_dp, - 1.0_dp, &
+      + 3.0_dp, + 3.0_dp, - 0.5_dp &
+    ] * k, [3_i4, 3_i4], order = [2_i4, 1_i4])
+    call trace(a, res, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = 2.5_dp * k, &
+      actual = res, &
+      tolerance = 1.0e-9_dp, &
+      message = "incorrect result" &
+    )
+
+    a = reshape([ &
+      + 1.0_dp, + 4.0_dp, - 1.0_dp, 2.0_dp, &
+      - 2.0_dp, + 2.0_dp, - 1.0_dp, 2.0_dp, &
+      + 3.0_dp, + 3.0_dp, - 0.5_dp, 2.0_dp &
+    ] * k, [3_i4, 4_i4], order = [2_i4, 1_i4])
+    call trace(a, res, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+
+    a = reshape([ &
+      + 1.0_dp &
+    ] * k, [1_i4, 1_i4], order = [2_i4, 1_i4])
+    call trace(a, res, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = k, &
+      actual = res, &
+      tolerance = 1.0e-9_dp, &
+      message = "incorrect result" &
+    )
+
+    deallocate(a)
+    allocate(a(0_i4, 0_i4))
+    call trace(a, res, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+
+    deallocate(a)
+    call trace(a, res, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+
+    call check_if_error_is_not_thrown(error)
+  end subroutine trace_test
+
+  @test
+  subroutine norm_matrix_test_norm_type_1()
+  implicit none (type, external)
+    type(exception_type) :: error
+
+    complex(dp), allocatable :: a(:, :)
+
+    integer(i4) :: i, j
+    real(dp) :: res
+
+    call error%init()
+
+    a = reshape([ &
+      (+ 1.0_dp, + 1.0_dp), (- 1.0_dp, + 0.0_dp), (- 2.0_dp, + 0.0_dp), &
+      (+ 3.0_dp, - 1.0_dp), (+ 0.0_dp, + 1.0_dp), (+ 0.0_dp, + 2.0_dp), &
+      (+ 2.0_dp, + 0.0_dp), (+ 1.0_dp, + 1.0_dp), (+ 3.0_dp, - 2.0_dp), &
+      (+ 0.0_dp, - 1.0_dp), (+ 0.0_dp, + 0.0_dp), (- 1.0_dp, - 1.0_dp) &
+    ], [4_i4, 3_i4], order = [2_i4, 1_i4])
+    call norm_matrix(a, res, matrix_norm_type_1, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = 9.01976483783709_dp, &
+      actual = res, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    a = reshape([ &
+      (+ 1.0_dp, + 1.0_dp), (- 1.0_dp, + 0.0_dp), (- 2.0_dp, + 0.0_dp), &
+      (+ 3.0_dp, - 1.0_dp), (+ 0.0_dp, + 1.0_dp), (+ 0.0_dp, + 2.0_dp), &
+      (+ 2.0_dp, + 0.0_dp), (+ 1.0_dp, + 1.0_dp), (+ 3.0_dp, - 2.0_dp) &
+    ], [3_i4, 3_i4], order = [2_i4, 1_i4])
+    call norm_matrix(a, res, matrix_norm_type_1, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = 7.60555127546399_dp, &
+      actual = res, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    a = reshape([ &
+      (+ 3.0_dp, + 4.0_dp) &
+    ], [1_i4, 1_i4], order = [2_i4, 1_i4])
+    call norm_matrix(a, res, matrix_norm_type_1, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = 5.0_dp, &
+      actual = res, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    call check_if_error_is_not_thrown(error)
+  end subroutine norm_matrix_test_norm_type_1
+  @test
+  subroutine norm_matrix_test_norm_type_2()
+  implicit none (type, external)
+    type(exception_type) :: error
+
+    complex(dp), allocatable :: a(:, :)
+
+    integer(i4) :: i, j
+    real(dp) :: res
+
+    call error%init()
+
+    a = reshape([ &
+      (+ 1.0_dp, + 1.0_dp), (- 1.0_dp, + 0.0_dp), (- 2.0_dp, + 0.0_dp), &
+      (+ 3.0_dp, - 1.0_dp), (+ 0.0_dp, + 1.0_dp), (+ 0.0_dp, + 2.0_dp), &
+      (+ 2.0_dp, + 0.0_dp), (+ 1.0_dp, + 1.0_dp), (+ 3.0_dp, - 2.0_dp), &
+      (+ 0.0_dp, - 1.0_dp), (+ 0.0_dp, + 0.0_dp), (- 1.0_dp, - 1.0_dp) &
+    ], [4_i4, 3_i4], order = [2_i4, 1_i4])
+    call norm_matrix(a, res, matrix_norm_type_2, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = 5.34456839499015_dp, &
+      actual = res, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    a = reshape([ &
+      (+ 1.0_dp, + 1.0_dp), (- 1.0_dp, + 0.0_dp), (- 2.0_dp, + 0.0_dp), &
+      (+ 3.0_dp, - 1.0_dp), (+ 0.0_dp, + 1.0_dp), (+ 0.0_dp, + 2.0_dp), &
+      (+ 2.0_dp, + 0.0_dp), (+ 1.0_dp, + 1.0_dp), (+ 3.0_dp, - 2.0_dp) &
+    ], [3_i4, 3_i4], order = [2_i4, 1_i4])
+    call norm_matrix(a, res, matrix_norm_type_2, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = 5.21436625553676_dp, &
+      actual = res, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    a = reshape([ &
+      (+ 3.0_dp, + 4.0_dp) &
+    ], [1_i4, 1_i4], order = [2_i4, 1_i4])
+    call norm_matrix(a, res, matrix_norm_type_2, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = 5.0_dp, &
+      actual = res, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    call check_if_error_is_not_thrown(error)
+  end subroutine norm_matrix_test_norm_type_2
+  @test
+  subroutine norm_matrix_test_norm_type_Frobenius()
+  implicit none (type, external)
+    type(exception_type) :: error
+
+    complex(dp), allocatable :: a(:, :)
+
+    integer(i4) :: i, j
+    real(dp) :: res
+
+    call error%init()
+
+    a = reshape([ &
+      (+ 1.0_dp, + 1.0_dp), (- 1.0_dp, + 0.0_dp), (- 2.0_dp, + 0.0_dp), &
+      (+ 3.0_dp, - 1.0_dp), (+ 0.0_dp, + 1.0_dp), (+ 0.0_dp, + 2.0_dp), &
+      (+ 2.0_dp, + 0.0_dp), (+ 1.0_dp, + 1.0_dp), (+ 3.0_dp, - 2.0_dp), &
+      (+ 0.0_dp, - 1.0_dp), (+ 0.0_dp, + 0.0_dp), (- 1.0_dp, - 1.0_dp) &
+    ], [4_i4, 3_i4], order = [2_i4, 1_i4])
+    call norm_matrix(a, res, matrix_norm_type_Frobenius, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = 6.6332495807108_dp, &
+      actual = res, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    a = reshape([ &
+      (+ 1.0_dp, + 1.0_dp), (- 1.0_dp, + 0.0_dp), (- 2.0_dp, + 0.0_dp), &
+      (+ 3.0_dp, - 1.0_dp), (+ 0.0_dp, + 1.0_dp), (+ 0.0_dp, + 2.0_dp), &
+      (+ 2.0_dp, + 0.0_dp), (+ 1.0_dp, + 1.0_dp), (+ 3.0_dp, - 2.0_dp) &
+    ], [3_i4, 3_i4], order = [2_i4, 1_i4])
+    call norm_matrix(a, res, matrix_norm_type_Frobenius, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = 6.40312423743285_dp, &
+      actual = res, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    a = reshape([ &
+      (+ 3.0_dp, + 4.0_dp) &
+    ], [1_i4, 1_i4], order = [2_i4, 1_i4])
+    call norm_matrix(a, res, matrix_norm_type_Frobenius, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = 5.0_dp, &
+      actual = res, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    call check_if_error_is_not_thrown(error)
+  end subroutine norm_matrix_test_norm_type_Frobenius
+  @test
+  subroutine norm_matrix_test_norm_type_Infinity()
+  implicit none (type, external)
+    type(exception_type) :: error
+
+    complex(dp), allocatable :: a(:, :)
+
+    integer(i4) :: i, j
+    real(dp) :: res
+
+    call error%init()
+
+    a = reshape([ &
+      (+ 1.0_dp, + 1.0_dp), (- 1.0_dp, + 0.0_dp), (- 2.0_dp, + 0.0_dp), &
+      (+ 3.0_dp, - 1.0_dp), (+ 0.0_dp, + 1.0_dp), (+ 0.0_dp, + 2.0_dp), &
+      (+ 2.0_dp, + 0.0_dp), (+ 1.0_dp, + 1.0_dp), (+ 3.0_dp, - 2.0_dp), &
+      (+ 0.0_dp, - 1.0_dp), (+ 0.0_dp, + 0.0_dp), (- 1.0_dp, - 1.0_dp) &
+    ], [4_i4, 3_i4], order = [2_i4, 1_i4])
+    call norm_matrix(a, res, matrix_norm_type_Infinity, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = 7.01976483783709_dp, &
+      actual = res, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    a = reshape([ &
+      (+ 1.0_dp, + 1.0_dp), (- 1.0_dp, + 0.0_dp), (- 2.0_dp, + 0.0_dp), &
+      (+ 3.0_dp, - 1.0_dp), (+ 0.0_dp, + 1.0_dp), (+ 0.0_dp, + 2.0_dp), &
+      (+ 2.0_dp, + 0.0_dp), (+ 1.0_dp, + 1.0_dp), (+ 3.0_dp, - 2.0_dp) &
+    ], [3_i4, 3_i4], order = [2_i4, 1_i4])
+    call norm_matrix(a, res, matrix_norm_type_Infinity, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = 7.01976483783709_dp, &
+      actual = res, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    a = reshape([ &
+      (+ 3.0_dp, + 4.0_dp) &
+    ], [1_i4, 1_i4], order = [2_i4, 1_i4])
+    call norm_matrix(a, res, matrix_norm_type_Infinity, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = 5.0_dp, &
+      actual = res, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    call check_if_error_is_not_thrown(error)
+  end subroutine norm_matrix_test_norm_type_Infinity
+  @test
+  subroutine norm_matrix_test_norm_empty_matrix()
+  implicit none (type, external)
+    type(exception_type) :: error
+
+    complex(dp), allocatable :: a(:, :)
+
+    integer(i4) :: i, j
+    real(dp) :: res
+
+    call error%init()
+
+    allocate(a(0_i4, 0_i4))
+    call norm_matrix(a, res, matrix_norm_type_1, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+    deallocate(a)
+    allocate(a(0_i4, 0_i4))
+    call norm_matrix(a, res, matrix_norm_type_2, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+    deallocate(a)
+    allocate(a(0_i4, 0_i4))
+    call norm_matrix(a, res, matrix_norm_type_Frobenius, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+    deallocate(a)
+    allocate(a(0_i4, 0_i4))
+    call norm_matrix(a, res, matrix_norm_type_Infinity, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+
+    call check_if_error_is_not_thrown(error)
+  end subroutine norm_matrix_test_norm_empty_matrix
+
+  @test
+  subroutine det_test()
+  implicit none (type, external)
+    type(exception_type) :: error
+
+    complex(dp), allocatable :: a(:, :)
+
+    integer(i4) :: i, j
+    complex(dp) :: res
+
+    call error%init()
+
+    a = reshape([ &
+      (+ 1.0_dp, + 1.0_dp), (- 1.0_dp, + 0.0_dp), (- 2.0_dp, + 0.0_dp), &
+      (+ 3.0_dp, - 1.0_dp), (+ 0.0_dp, + 1.0_dp), (+ 0.0_dp, + 2.0_dp), &
+      (+ 2.0_dp, + 0.0_dp), (+ 1.0_dp, + 1.0_dp), (+ 3.0_dp, - 2.0_dp), &
+      (+ 0.0_dp, - 1.0_dp), (+ 0.0_dp, + 0.0_dp), (- 1.0_dp, - 1.0_dp) &
+    ], [4_i4, 3_i4], order = [2_i4, 1_i4])
+    call det(a, res, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+
+    a = reshape([ &
+      (+ 1.0_dp, + 1.0_dp), (- 1.0_dp, + 0.0_dp), (- 2.0_dp, + 0.0_dp), &
+      (+ 3.0_dp, - 1.0_dp), (+ 0.0_dp, + 1.0_dp), (+ 0.0_dp, + 2.0_dp), &
+      (+ 2.0_dp, + 0.0_dp), (+ 1.0_dp, + 1.0_dp), (+ 3.0_dp, - 2.0_dp) &
+    ], [3_i4, 3_i4], order = [2_i4, 1_i4])
+    call det(a, res, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = (2.0_dp, - 8.0_dp), &
+      actual = res, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    a = reshape([ &
+      (+ 3.0_dp, + 4.0_dp) &
+    ], [1_i4, 1_i4], order = [2_i4, 1_i4])
+    call det(a, res, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = (+ 3.0_dp, + 4.0_dp), &
+      actual = res, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    deallocate(a)
+    allocate(a(0_i4, 0_i4))
+    call det(a, res, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+
+    call check_if_error_is_not_thrown(error)
+  end subroutine det_test
+
+  @test
+  subroutine inverse_test()
+  implicit none (type, external)
+    type(exception_type) :: error
+
+    complex(dp), allocatable :: a(:, :)
+
+    integer(i4) :: i, j
+    complex(dp), allocatable :: res (:, :)
+
+    call error%init()
+
+    a = reshape([ &
+      (+ 1.0_dp, + 1.0_dp), (- 1.0_dp, + 0.0_dp), (- 2.0_dp, + 0.0_dp), &
+      (+ 3.0_dp, - 1.0_dp), (+ 0.0_dp, + 1.0_dp), (+ 0.0_dp, + 2.0_dp), &
+      (+ 2.0_dp, + 0.0_dp), (+ 1.0_dp, + 1.0_dp), (+ 3.0_dp, - 2.0_dp), &
+      (+ 0.0_dp, - 1.0_dp), (+ 0.0_dp, + 0.0_dp), (- 1.0_dp, - 1.0_dp) &
+    ], [4_i4, 3_i4], order = [2_i4, 1_i4])
+    if (allocated(res)) deallocate(res)
+    allocate(res(4_i4, 3_i4))
+    call inverse(a, res, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+
+    a = reshape([ &
+      (+ 1.0_dp, + 1.0_dp), (- 1.0_dp, + 0.0_dp), (- 2.0_dp, + 0.0_dp), &
+      (+ 3.0_dp, - 1.0_dp), (+ 0.0_dp, + 1.0_dp), (+ 0.0_dp, + 2.0_dp), &
+      (+ 2.0_dp, + 0.0_dp), (+ 1.0_dp, + 1.0_dp), (+ 3.0_dp, - 2.0_dp) &
+    ], [3_i4, 3_i4], order = [2_i4, 1_i4])
+    if (allocated(res)) deallocate(res)
+    allocate(res(3_i4, 3_i4))
+    call inverse(a, res, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = reshape([ &
+          (+ 0.0_dp, + 17.0_dp), (+ 17.0_dp, + 0.0_dp), (+ 0.0_dp, + 0.0_dp), &
+          (- 59.0_dp, - 15.0_dp), (+ 5.0_dp, + 37.0_dp), (- 4.0_dp, - 16.0_dp), &
+          (+ 4.0_dp, + 16.0_dp), (+ 6.0_dp, - 10.0_dp), (+ 2.0_dp, + 8.0_dp) &
+        ] / 34.0_dp, [3_i4, 3_i4], order = [2_i4, 1_i4]), &
+      actual = res, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    a = reshape([ &
+      (+ 3.0_dp, + 4.0_dp) &
+    ], [1_i4, 1_i4], order = [2_i4, 1_i4])
+    if (allocated(res)) deallocate(res)
+    allocate(res(1_i4, 1_i4))
+    call inverse(a, res, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      ! excepted = reshape([ &
+      !     (1.0_dp, 0.0_dp) / (+ 3.0_dp, + 4.0_dp) &
+      !   ], [1_i4, 1_i4], order = [2_i4, 1_i4]), &
+      expected = (1.0_dp, 0.0_dp) / (+ 3.0_dp, + 4.0_dp), &
+      actual = res, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    deallocate(a)
+    allocate(a(0_i4, 0_i4))
+    if (allocated(res)) deallocate(res)
+    allocate(res(0_i4, 0_i4))
+    call inverse(a, res, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+
+    call check_if_error_is_not_thrown(error)
+  end subroutine inverse_test
+
+  @test
+  subroutine pseudo_inverse_moor_penrose_matrix_test()
+  implicit none (type, external)
+    type(exception_type) :: error
+
+    complex(dp), allocatable :: a(:, :)
+
+    integer(i4) :: i, j
+    complex(dp), allocatable :: res (:, :)
+
+    call error%init()
+
+    a = reshape([ &
+      (+ 1.0_dp, + 1.0_dp), (- 1.0_dp, + 0.0_dp), (- 2.0_dp, + 0.0_dp), &
+      (+ 3.0_dp, - 1.0_dp), (+ 0.0_dp, + 1.0_dp), (+ 0.0_dp, + 2.0_dp), &
+      (+ 2.0_dp, + 0.0_dp), (+ 1.0_dp, + 1.0_dp), (+ 3.0_dp, - 2.0_dp), &
+      (+ 0.0_dp, - 1.0_dp), (+ 0.0_dp, + 0.0_dp), (- 1.0_dp, - 1.0_dp) &
+    ], [4_i4, 3_i4], order = [2_i4, 1_i4])
+    if (allocated(res)) deallocate(res)
+    allocate(res(3_i4, 4_i4))
+    call pseudo_inverse_moor_penrose_matrix(a, res, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = reshape([ &
+          (6.0_dp, 30.0_dp), (54.0_dp, 6.0_dp), (- 6.0_dp, - 18.0_dp), (- 36.0_dp, 42.0_dp), &
+          (- 131.0_dp, - 26.0_dp), (26.0_dp, 85.0_dp), (38.0_dp, - 90.0_dp) &
+                                                                    , (- 108.0_dp, - 134.0_dp), &
+          (3.0_dp, 31.0_dp), (5.0_dp, - 33.0_dp), (- 2.0_dp, 28.0_dp), (- 14.0_dp, 50.0_dp) &
+        ] / 174.0_dp, [3_i4, 4_i4], order = [2_i4, 1_i4]), &
+      actual = res, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    a = reshape([ &
+      (+ 1.0_dp, + 1.0_dp), (- 1.0_dp, + 0.0_dp), (- 2.0_dp, + 0.0_dp), &
+      (+ 3.0_dp, - 1.0_dp), (+ 0.0_dp, + 1.0_dp), (+ 0.0_dp, + 2.0_dp), &
+      (+ 2.0_dp, + 0.0_dp), (+ 1.0_dp, + 1.0_dp), (+ 3.0_dp, - 2.0_dp) &
+    ], [3_i4, 3_i4], order = [2_i4, 1_i4])
+    if (allocated(res)) deallocate(res)
+    allocate(res(3_i4, 3_i4))
+    call pseudo_inverse_moor_penrose_matrix(a, res, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = reshape([ &
+          (+ 0.0_dp, + 17.0_dp), (+ 17.0_dp, + 0.0_dp), (+ 0.0_dp, + 0.0_dp), &
+          (- 59.0_dp, - 15.0_dp), (+ 5.0_dp, + 37.0_dp), (- 4.0_dp, - 16.0_dp), &
+          (+ 4.0_dp, + 16.0_dp), (+ 6.0_dp, - 10.0_dp), (+ 2.0_dp, + 8.0_dp) &
+        ] / 34.0_dp, [3_i4, 3_i4], order = [2_i4, 1_i4]), &
+      actual = res, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    a = reshape([ &
+      (+ 3.0_dp, + 4.0_dp) &
+    ], [1_i4, 1_i4], order = [2_i4, 1_i4])
+    if (allocated(res)) deallocate(res)
+    allocate(res(1_i4, 1_i4))
+    call pseudo_inverse_moor_penrose_matrix(a, res, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      ! excepted = reshape([ &
+      !     (1.0_dp, 0.0_dp) / (+ 3.0_dp, + 4.0_dp) &
+      !   ], [1_i4, 1_i4], order = [2_i4, 1_i4]), &
+      expected = (1.0_dp, 0.0_dp) / (+ 3.0_dp, + 4.0_dp), &
+      actual = res, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    deallocate(a)
+    allocate(a(0_i4, 0_i4))
+    if (allocated(res)) deallocate(res)
+    allocate(res(0_i4, 0_i4))
+    call pseudo_inverse_moor_penrose_matrix(a, res, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+
+    call check_if_error_is_not_thrown(error)
+  end subroutine pseudo_inverse_moor_penrose_matrix_test
+
+  @test
+  subroutine eigen_numbers_test_matrix_type_common()
+  implicit none (type, external)
+    type(exception_type) :: error
+
+    complex(dp), allocatable :: a(:, :)
+
+    integer(i4) :: i, j
+    complex(dp), allocatable :: values(:)
+
+    call error%init()
+
+    a = reshape([ &
+      (+ 1.0_dp, + 1.0_dp), (- 1.0_dp, + 0.0_dp), (- 2.0_dp, + 0.0_dp), &
+      (+ 3.0_dp, - 1.0_dp), (+ 0.0_dp, + 1.0_dp), (+ 0.0_dp, + 2.0_dp), &
+      (+ 2.0_dp, + 0.0_dp), (+ 1.0_dp, + 1.0_dp), (+ 3.0_dp, - 2.0_dp), &
+      (+ 0.0_dp, - 1.0_dp), (+ 0.0_dp, + 0.0_dp), (- 1.0_dp, - 1.0_dp) &
+    ], [4_i4, 3_i4], order = [2_i4, 1_i4])
+    if (allocated(values)) deallocate(values)
+    allocate(values(3_i4))
+    call eigen_numbers(a, values, matrix_type_common, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+
+    a = reshape([ &
+      (+ 1.0_dp, + 1.0_dp), (- 1.0_dp, + 0.0_dp), (- 2.0_dp, + 0.0_dp), &
+      (+ 3.0_dp, - 1.0_dp), (+ 0.0_dp, + 1.0_dp), (+ 0.0_dp, + 2.0_dp), &
+      (+ 2.0_dp, + 0.0_dp), (+ 1.0_dp, + 1.0_dp), (+ 3.0_dp, - 2.0_dp) &
+    ], [3_i4, 3_i4], order = [2_i4, 1_i4])
+    if (allocated(values)) deallocate(values)
+    allocate(values(3_i4))
+    call eigen_numbers(a, values, matrix_type_common, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = [ &
+        (1.543325687126079_dp, 3.589883180822894_dp), &
+        (- 0.015983244790129_dp, - 0.536916717804053_dp), &
+        (2.47265755766405_dp, - 3.052966463018841_dp) &
+      ], &
+      actual = values, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    a = reshape([ &
+      (+ 1.0_dp, + 1.0_dp), (- 1.0_dp, + 0.0_dp), (+ 0.0_dp, - 2.0_dp), &
+      (- 1.0_dp, + 0.0_dp), (+ 0.0_dp, + 1.0_dp), (+ 1.0_dp, + 2.0_dp), &
+      (+ 0.0_dp, + 2.0_dp), (+ 1.0_dp, - 2.0_dp), (+ 3.0_dp, - 2.0_dp) &
+    ], [3_i4, 3_i4], order = [2_i4, 1_i4])
+    if (allocated(values)) deallocate(values)
+    allocate(values(3_i4))
+    call eigen_numbers(a, values, matrix_type_common, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = [ &
+        (4.953193294976445_dp, - 0.91876008332718_dp), &
+        (- 0.103616338223699_dp, 0.444197283042347_dp), &
+        (- 0.849576956752745_dp, 0.474562800284833_dp) &
+      ], &
+      actual = values, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    a = reshape([ &
+      (+ 1.0_dp, + 0.0_dp), (- 1.0_dp, + 0.0_dp), (+ 0.0_dp, - 2.0_dp), &
+      (- 1.0_dp, + 0.0_dp), (+ 0.0_dp, + 0.0_dp), (+ 1.0_dp, + 2.0_dp), &
+      (+ 0.0_dp, + 2.0_dp), (+ 1.0_dp, - 2.0_dp), (+ 3.0_dp, + 0.0_dp) &
+    ], [3_i4, 3_i4], order = [2_i4, 1_i4])
+    if (allocated(values)) deallocate(values)
+    allocate(values(3_i4))
+    call eigen_numbers(a, values, matrix_type_common, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = [ &
+        (5.3166247903554_dp, 0.0_dp), &
+        (0.0_dp, 0.0_dp), &
+        (- 1.3166247903554_dp, 0.0_dp) &
+      ], &
+      actual = values, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    a = reshape([ &
+      (+ 3.0_dp, + 4.0_dp) &
+    ], [1_i4, 1_i4], order = [2_i4, 1_i4])
+    if (allocated(values)) deallocate(values)
+    allocate(values(1_i4))
+    call eigen_numbers(a, values, matrix_type_common, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = [(+ 3.0_dp, + 4.0_dp)], &
+      actual = values, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    deallocate(a)
+    allocate(a(0_i4, 0_i4))
+    if (allocated(values)) deallocate(values)
+    allocate(values(0_i4))
+    call eigen_numbers(a, values, matrix_type_common, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+
+    call check_if_error_is_not_thrown(error)
+  end subroutine eigen_numbers_test_matrix_type_common
+  @test
+  subroutine eigen_numbers_test_matrix_type_hermitian()
+  implicit none (type, external)
+    type(exception_type) :: error
+
+    complex(dp), allocatable :: a(:, :)
+
+    integer(i4) :: i, j
+    complex(dp), allocatable :: values(:)
+
+    call error%init()
+
+    a = reshape([ &
+      (+ 1.0_dp, + 1.0_dp), (- 1.0_dp, + 0.0_dp), (- 2.0_dp, + 0.0_dp), &
+      (+ 3.0_dp, - 1.0_dp), (+ 0.0_dp, + 1.0_dp), (+ 0.0_dp, + 2.0_dp), &
+      (+ 2.0_dp, + 0.0_dp), (+ 1.0_dp, + 1.0_dp), (+ 3.0_dp, - 2.0_dp), &
+      (+ 0.0_dp, - 1.0_dp), (+ 0.0_dp, + 0.0_dp), (- 1.0_dp, - 1.0_dp) &
+    ], [4_i4, 3_i4], order = [2_i4, 1_i4])
+    if (allocated(values)) deallocate(values)
+    allocate(values(3_i4))
+    call eigen_numbers(a, values, matrix_type_hermitian, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+
+    a = reshape([ &
+      (+ 1.0_dp, + 1.0_dp), (- 1.0_dp, + 0.0_dp), (- 2.0_dp, + 0.0_dp), &
+      (+ 3.0_dp, - 1.0_dp), (+ 0.0_dp, + 1.0_dp), (+ 0.0_dp, + 2.0_dp), &
+      (+ 2.0_dp, + 0.0_dp), (+ 1.0_dp, + 1.0_dp), (+ 3.0_dp, - 2.0_dp) &
+    ], [3_i4, 3_i4], order = [2_i4, 1_i4])
+    if (allocated(values)) deallocate(values)
+    allocate(values(3_i4))
+    call eigen_numbers(a, values, matrix_type_hermitian, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+
+    a = reshape([ &
+      (+ 1.0_dp, + 0.0_dp), (- 1.0_dp, + 0.0_dp), (+ 0.0_dp, - 2.0_dp), &
+      (- 1.0_dp, + 0.0_dp), (+ 0.0_dp, + 0.0_dp), (+ 1.0_dp, + 2.0_dp), &
+      (+ 0.0_dp, + 2.0_dp), (+ 1.0_dp, - 2.0_dp), (+ 3.0_dp, + 0.0_dp) &
+    ], [3_i4, 3_i4], order = [2_i4, 1_i4])
+    if (allocated(values)) deallocate(values)
+    allocate(values(3_i4))
+    call eigen_numbers(a, values, matrix_type_hermitian, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = [ &
+        (- 1.3166247903554_dp, 0.0_dp), &
+        (0.0_dp, 0.0_dp), &
+        (5.3166247903554_dp, 0.0_dp) &
+      ], &
+      actual = values, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    a = reshape([ &
+      (+ 3.0_dp, + 0.0_dp) &
+    ], [1_i4, 1_i4], order = [2_i4, 1_i4])
+    if (allocated(values)) deallocate(values)
+    allocate(values(1_i4))
+    call eigen_numbers(a, values, matrix_type_hermitian, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = [(+ 3.0_dp, + 0.0_dp)], &
+      actual = values, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    deallocate(a)
+    allocate(a(0_i4, 0_i4))
+    if (allocated(values)) deallocate(values)
+    allocate(values(0_i4))
+    call eigen_numbers(a, values, matrix_type_hermitian, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+
+    call check_if_error_is_not_thrown(error)
+  end subroutine eigen_numbers_test_matrix_type_hermitian
+
+  @test
+  subroutine eigen_numbers_and_vectors_test_matrix_type_common()
+  implicit none (type, external)
+    type(exception_type) :: error
+
+    complex(dp), allocatable :: a(:, :)
+
+    integer(i4) :: i, j
+    complex(dp), allocatable :: values(:), vectors(:, :)
+
+    call error%init()
+
+    a = reshape([ &
+      (+ 1.0_dp, + 1.0_dp), (- 1.0_dp, + 0.0_dp), (- 2.0_dp, + 0.0_dp), &
+      (+ 3.0_dp, - 1.0_dp), (+ 0.0_dp, + 1.0_dp), (+ 0.0_dp, + 2.0_dp), &
+      (+ 2.0_dp, + 0.0_dp), (+ 1.0_dp, + 1.0_dp), (+ 3.0_dp, - 2.0_dp), &
+      (+ 0.0_dp, - 1.0_dp), (+ 0.0_dp, + 0.0_dp), (- 1.0_dp, - 1.0_dp) &
+    ], [4_i4, 3_i4], order = [2_i4, 1_i4])
+    if (allocated(values)) deallocate(values)
+    allocate(values(3_i4))
+    if (allocated(vectors)) deallocate(vectors)
+    allocate(vectors(3_i4, 3_i4))
+    call eigen_numbers_and_vectors(a, values, vectors, matrix_type_common, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+
+    a = reshape([ &
+      (+ 1.0_dp, + 1.0_dp), (- 1.0_dp, + 0.0_dp), (- 2.0_dp, + 0.0_dp), &
+      (+ 3.0_dp, - 1.0_dp), (+ 0.0_dp, + 1.0_dp), (+ 0.0_dp, + 2.0_dp), &
+      (+ 2.0_dp, + 0.0_dp), (+ 1.0_dp, + 1.0_dp), (+ 3.0_dp, - 2.0_dp) &
+    ], [3_i4, 3_i4], order = [2_i4, 1_i4])
+    if (allocated(values)) deallocate(values)
+    allocate(values(3_i4))
+    if (allocated(vectors)) deallocate(vectors)
+    allocate(vectors(3_i4, 3_i4))
+    call eigen_numbers_and_vectors(a, values, vectors, matrix_type_common, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = [ &
+        (1.543325687126079_dp, 3.589883180822894_dp), &
+        (- 0.015983244790129_dp, - 0.536916717804053_dp), &
+        (2.47265755766405_dp, - 3.052966463018841_dp) &
+      ], &
+      actual = values, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+    call assertEqual( &
+      expected = reshape([ &
+          (0.071252061675407041_dp, 0.51820854249949011_dp), &
+          (0.77628154969474639_dp, 0.0_dp), &
+          (0.26355248165724487_dp, - 0.23304526428011549_dp), &
+          ! &
+          (- 0.013491620090970310_dp, - 0.33143920211380595_dp), &
+          (0.90356433215151344_dp, 0.0_dp), &
+          (- 0.20393857072233421_dp, - 0.17873608624115436_dp), &
+          ! &
+          (- 0.12952450026331608_dp, - 0.33643198790487794_dp), &
+          (- 0.24483984723919427_dp, - 0.029509346078436714_dp), &
+          (0.89956632275992920_dp, 0.0_dp) &
+        ], [3_i4, 3_i4], order = [2_i4, 1_i4]), &
+      actual = vectors, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    a = reshape([ &
+      (+ 1.0_dp, + 1.0_dp), (- 1.0_dp, + 0.0_dp), (+ 0.0_dp, - 2.0_dp), &
+      (- 1.0_dp, + 0.0_dp), (+ 0.0_dp, + 1.0_dp), (+ 1.0_dp, + 2.0_dp), &
+      (+ 0.0_dp, + 2.0_dp), (+ 1.0_dp, - 2.0_dp), (+ 3.0_dp, - 2.0_dp) &
+    ], [3_i4, 3_i4], order = [2_i4, 1_i4])
+    if (allocated(values)) deallocate(values)
+    allocate(values(3_i4))
+    if (allocated(vectors)) deallocate(vectors)
+    allocate(vectors(3_i4, 3_i4))
+    call eigen_numbers_and_vectors(a, values, vectors, matrix_type_common, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = [ &
+        (4.953193294976445_dp, - 0.91876008332718_dp), &
+        (- 0.103616338223699_dp, 0.444197283042347_dp), &
+        (- 0.849576956752745_dp, 0.474562800284833_dp) &
+      ], &
+      actual = values, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+    call assertEqual( &
+      expected = reshape([ &
+          (0.20442811790663878_dp, - 0.40461768084715483_dp), &
+          (- 0.031779609995241848_dp, 0.39229713088573093_dp), &
+          (0.79974164230856037_dp, 0.0_dp), &
+          ! &
+          (0.87020946189663573_dp, 0.0_dp), &
+          (0.15323013920614614_dp, 0.18435955235684234_dp), &
+          (0.14965261544378250_dp, - 0.40357362030991711_dp), &
+          ! &
+          (0.28200829666488936_dp, - 0.52826277101627772_dp), &
+          (0.68283528916714809_dp, 0.0_dp), &
+          (- 0.41444249934300731_dp, - 0.058164834536944793_dp) &
+        ], [3_i4, 3_i4], order = [2_i4, 1_i4]), &
+      actual = vectors, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    a = reshape([ &
+      (+ 1.0_dp, + 0.0_dp), (- 1.0_dp, + 0.0_dp), (+ 0.0_dp, - 2.0_dp), &
+      (- 1.0_dp, + 0.0_dp), (+ 0.0_dp, + 0.0_dp), (+ 1.0_dp, + 2.0_dp), &
+      (+ 0.0_dp, + 2.0_dp), (+ 1.0_dp, - 2.0_dp), (+ 3.0_dp, + 0.0_dp) &
+    ], [3_i4, 3_i4], order = [2_i4, 1_i4])
+    if (allocated(values)) deallocate(values)
+    allocate(values(3_i4))
+    if (allocated(vectors)) deallocate(vectors)
+    allocate(vectors(3_i4, 3_i4))
+    call eigen_numbers_and_vectors(a, values, vectors, matrix_type_common, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = [ &
+        (5.3166247903554_dp, 0.0_dp), &
+        (0.0_dp, 0.0_dp), &
+        (- 1.3166247903554_dp, 0.0_dp) &
+      ], &
+      actual = values, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+    call assertEqual( &
+      expected = reshape([ &
+          (- 0.035942046807027159_dp, - 0.45406484775476347_dp), &
+          (0.15514833026332753_dp, 0.38218075414070912_dp), &
+          (0.78892341205322647_dp, 0.0_dp), &
+          ! &
+          (0.84515425472851657_dp, 0.0_dp), &
+          (0.16903085094570303_dp, - 0.33806170189140683_dp), &
+          (0.16903085094570341_dp, - 0.33806170189140672_dp), &
+          ! &
+          (0.043739630196651648_dp, - 0.27628683242114682_dp), &
+          (0.82886049726344024_dp, 0.0_dp), &
+          (- 0.32002646261779810_dp, 0.36376609281444966_dp) &
+        ], [3_i4, 3_i4], order = [2_i4, 1_i4]), &
+      actual = vectors, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    a = reshape([ &
+      (+ 3.0_dp, + 4.0_dp) &
+    ], [1_i4, 1_i4], order = [2_i4, 1_i4])
+    if (allocated(values)) deallocate(values)
+    allocate(values(1_i4))
+    if (allocated(vectors)) deallocate(vectors)
+    allocate(vectors(1_i4, 1_i4))
+    call eigen_numbers_and_vectors(a, values, vectors, matrix_type_common, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = [(+ 3.0_dp, + 4.0_dp)], &
+      actual = values, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+    call assertEqual( &
+      expected = (1.0_dp, 0.0_dp), &
+      actual = vectors, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    deallocate(a)
+    allocate(a(0_i4, 0_i4))
+    if (allocated(values)) deallocate(values)
+    allocate(values(0_i4))
+    if (allocated(vectors)) deallocate(vectors)
+    allocate(vectors(0_i4, 0_i4))
+    call eigen_numbers_and_vectors(a, values, vectors, matrix_type_common, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+
+    call check_if_error_is_not_thrown(error)
+  end subroutine eigen_numbers_and_vectors_test_matrix_type_common
+  @test
+  subroutine eigen_numbers_and_vectors_test_matrix_type_hermitian()
+  implicit none (type, external)
+    type(exception_type) :: error
+
+    complex(dp), allocatable :: a(:, :)
+
+    integer(i4) :: i, j
+    complex(dp), allocatable :: values(:), vectors(:, :)
+
+    call error%init()
+
+    a = reshape([ &
+      (+ 1.0_dp, + 1.0_dp), (- 1.0_dp, + 0.0_dp), (- 2.0_dp, + 0.0_dp), &
+      (+ 3.0_dp, - 1.0_dp), (+ 0.0_dp, + 1.0_dp), (+ 0.0_dp, + 2.0_dp), &
+      (+ 2.0_dp, + 0.0_dp), (+ 1.0_dp, + 1.0_dp), (+ 3.0_dp, - 2.0_dp), &
+      (+ 0.0_dp, - 1.0_dp), (+ 0.0_dp, + 0.0_dp), (- 1.0_dp, - 1.0_dp) &
+    ], [4_i4, 3_i4], order = [2_i4, 1_i4])
+    if (allocated(values)) deallocate(values)
+    allocate(values(3_i4))
+    if (allocated(vectors)) deallocate(vectors)
+    allocate(vectors(3_i4, 3_i4))
+    call eigen_numbers_and_vectors(a, values, vectors, matrix_type_hermitian, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+
+    a = reshape([ &
+      (+ 1.0_dp, + 1.0_dp), (- 1.0_dp, + 0.0_dp), (- 2.0_dp, + 0.0_dp), &
+      (+ 3.0_dp, - 1.0_dp), (+ 0.0_dp, + 1.0_dp), (+ 0.0_dp, + 2.0_dp), &
+      (+ 2.0_dp, + 0.0_dp), (+ 1.0_dp, + 1.0_dp), (+ 3.0_dp, - 2.0_dp) &
+    ], [3_i4, 3_i4], order = [2_i4, 1_i4])
+    if (allocated(values)) deallocate(values)
+    allocate(values(3_i4))
+    if (allocated(vectors)) deallocate(vectors)
+    allocate(vectors(3_i4, 3_i4))
+    call eigen_numbers_and_vectors(a, values, vectors, matrix_type_hermitian, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+
+    a = reshape([ &
+      (+ 1.0_dp, + 1.0_dp), (- 1.0_dp, + 0.0_dp), (+ 0.0_dp, - 2.0_dp), &
+      (- 1.0_dp, + 0.0_dp), (+ 0.0_dp, + 1.0_dp), (+ 1.0_dp, + 2.0_dp), &
+      (+ 0.0_dp, + 2.0_dp), (+ 1.0_dp, - 2.0_dp), (+ 3.0_dp, - 2.0_dp) &
+    ], [3_i4, 3_i4], order = [2_i4, 1_i4])
+    if (allocated(values)) deallocate(values)
+    allocate(values(3_i4))
+    if (allocated(vectors)) deallocate(vectors)
+    allocate(vectors(3_i4, 3_i4))
+    call eigen_numbers_and_vectors(a, values, vectors, matrix_type_hermitian, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+
+    a = reshape([ &
+      (+ 1.0_dp, + 0.0_dp), (- 1.0_dp, + 0.0_dp), (+ 0.0_dp, - 2.0_dp), &
+      (- 1.0_dp, + 0.0_dp), (+ 0.0_dp, + 0.0_dp), (+ 1.0_dp, + 2.0_dp), &
+      (+ 0.0_dp, + 2.0_dp), (+ 1.0_dp, - 2.0_dp), (+ 3.0_dp, + 0.0_dp) &
+    ], [3_i4, 3_i4], order = [2_i4, 1_i4])
+    if (allocated(values)) deallocate(values)
+    allocate(values(3_i4))
+    if (allocated(vectors)) deallocate(vectors)
+    allocate(vectors(3_i4, 3_i4))
+    call eigen_numbers_and_vectors(a, values, vectors, matrix_type_hermitian, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = [ &
+        (- 1.3166247903554_dp, 0.0_dp), &
+        (0.0_dp, 0.0_dp), &
+        (5.3166247903554_dp, 0.0_dp) &
+      ], &
+      actual = values, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+    block
+      complex(dp) :: k1, k2, k3
+
+      k1 = (0.27972766938408267_dp, 0.0000000000000000_dp) / &
+        (0.043739630196651648_dp, - 0.27628683242114682_dp)
+      k2 = (1.0_dp, 0.0_dp)
+      k3 = (-0.45548514431892867_dp, 0.0000000000000000_dp) / &
+        (- 0.035942046807027159_dp, - 0.45406484775476347_dp)
+
+      call assertEqual( &
+        expected = reshape([ &
+            (0.043739630196651648_dp, - 0.27628683242114682_dp) * k1, &
+            (0.82886049726344024_dp, 0.0_dp) * k1, &
+            (- 0.32002646261779810_dp, 0.36376609281444966_dp) * k1, &
+            ! &
+            (0.84515425472851657_dp, 0.0_dp) * k2, &
+            (0.16903085094570303_dp, - 0.33806170189140683_dp) * k2, &
+            (0.16903085094570341_dp, - 0.33806170189140672_dp) * k2, &
+            ! &
+            (- 0.035942046807027159_dp, - 0.45406484775476347_dp) * k3, &
+            (0.15514833026332753_dp, 0.38218075414070912_dp) * k3, &
+            (0.78892341205322647_dp, 0.0_dp) * k3 &
+          ], [3_i4, 3_i4], order = [2_i4, 1_i4]), &
+        actual = vectors, &
+        tolerance = 1.0e-13_dp, &
+        message = "incorrect result" &
+      )
+    end block
+
+    a = reshape([ &
+      (+ 3.0_dp, + 0.0_dp) &
+    ], [1_i4, 1_i4], order = [2_i4, 1_i4])
+    if (allocated(values)) deallocate(values)
+    allocate(values(1_i4))
+    if (allocated(vectors)) deallocate(vectors)
+    allocate(vectors(1_i4, 1_i4))
+    call eigen_numbers_and_vectors(a, values, vectors, matrix_type_hermitian, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = [(+ 3.0_dp, + 0.0_dp)], &
+      actual = values, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+    call assertEqual( &
+      expected = (1.0_dp, 0.0_dp), &
+      actual = vectors, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    deallocate(a)
+    allocate(a(0_i4, 0_i4))
+    if (allocated(values)) deallocate(values)
+    allocate(values(0_i4))
+    if (allocated(vectors)) deallocate(vectors)
+    allocate(vectors(0_i4, 0_i4))
+    call eigen_numbers_and_vectors(a, values, vectors, matrix_type_hermitian, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+
+    call check_if_error_is_not_thrown(error)
+  end subroutine eigen_numbers_and_vectors_test_matrix_type_hermitian
+
+
+
+
+
+  subroutine check_if_error_is_not_thrown(error)
+  implicit none (type, external)
+    type(exception_type), intent(in) :: error
+
+    if (error%has_thrown()) then
+      call print_exception(error)
+    end if
+    call assertTrue(.not. error%has_thrown())
+  end subroutine check_if_error_is_not_thrown
+  subroutine check_if_error_is_thrown(error)
+  implicit none (type, external)
+    type(exception_type), intent(in) :: error
+
+    if (error%has_thrown()) then
+      call print_exception(error)
+    end if
+    call assertTrue(error%has_thrown())
+  end subroutine check_if_error_is_thrown
+
+
+
+
+
+  @before
+  subroutine BeforeAll()
+  implicit none (type, external)
+    print *, "srart tests"
+  end subroutine BeforeAll
+
+  @after
+  subroutine AfterAll()
+  implicit none (type, external)
+    print *, "end tests"
+  end subroutine AfterAll
+end module matrix_test
