@@ -91,6 +91,58 @@ implicit none (type, external)
     end block
   end procedure norm_matrix
 
+  module procedure cond
+    character(len = *), parameter :: procedure_name = "cond"
+
+    validation: block
+      if (error%has_thrown()) return
+
+      call error%throw_if_not ( &
+        where = module_name // "." // procedure_name, &
+        kind_type = EXCEPTION_KIND_TYPE_ERROR, &
+        message = "a matrix must be not empty", &
+        condition = size(matrix, 1_i4) > 0_i4 &
+      )
+      call error%throw_if_not ( &
+        where = module_name // "." // procedure_name, &
+        kind_type = EXCEPTION_KIND_TYPE_ERROR, &
+        message = "a matrix must be square", &
+        condition = size(matrix, 1_i4) == size(matrix, 2_i4) &
+      )
+
+      if (error%has_thrown()) return
+    end block validation
+
+    block
+      complex(dp) :: matrix_inv(size(matrix, 1_i4), size(matrix, 1_i4))
+
+      call inverse(matrix, matrix_inv, error)
+      if (error%has_thrown()) then
+        res = huge(1.0_dp)
+        call error%clear()
+        return
+      end if
+
+      select case (matrix_norm_type)
+      case (matrix_norm_type_1)
+        res = mnorm_(matrix, 1_i4) * mnorm_(matrix_inv, 1_i4)
+      case (matrix_norm_type_2)
+        res = mnorm_(matrix, 2_i4) * mnorm_(matrix_inv, 2_i4)
+      case (matrix_norm_type_Frobenius)
+        res = mnorm_(matrix, "Frobenius") * mnorm_(matrix_inv, "Frobenius")
+      case (matrix_norm_type_Infinity)
+        res = mnorm_(matrix, "inf") * mnorm_(matrix_inv, "inf")
+      case default
+        call error%throw( &
+          where = module_name // "." // procedure_name, &
+          kind_type = EXCEPTION_KIND_TYPE_ERROR, &
+          message = "incorrect matrix_norm_type" &
+        )
+        return
+      end select
+    end block
+  end procedure cond
+
   module procedure det
     character(len = *), parameter :: procedure_name = "det"
 

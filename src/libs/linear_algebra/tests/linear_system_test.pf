@@ -203,6 +203,174 @@ contains
     call check_if_error_is_not_thrown(error)
   end subroutine min_abs_A_det_test
 
+  @test
+  subroutine set_get_max_A_cond_test()
+  implicit none (type, external)
+    type(linear_system_solver) :: solver
+    type(exception_type) :: error
+
+    call error%init()
+    call solver%set_use_cond_check(.true., error)
+
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = solver%get_max_A_cond(), &
+      actual = 1e3_dp, &
+      tolerance = 1e-16_dp, &
+      message = "incorrect result" &
+    )
+
+    call solver%set_max_A_cond(1e2_dp, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = solver%get_max_A_cond(), &
+      actual = 1e2_dp, &
+      tolerance = 1e-16_dp, &
+      message = "incorrect result" &
+    )
+
+    call solver%set_max_A_cond(1e5_dp, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = solver%get_max_A_cond(), &
+      actual = 1e5_dp, &
+      tolerance = 1e-16_dp, &
+      message = "incorrect result" &
+    )
+
+    call solver%set_max_A_cond(- 1e2_dp, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+    call solver%set_max_A_cond(0.0_dp, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+    call solver%set_max_A_cond(0.6_dp, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+    call solver%set_max_A_cond(1.0_dp, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+
+    call check_if_error_is_not_thrown(error)
+  end subroutine set_get_max_A_cond_test
+  @test
+  subroutine max_A_cond_test()
+  implicit none (type, external)
+    type(linear_system_solver) :: solver
+    type(exception_type) :: error
+
+    complex(dp), allocatable :: a(:, :), b(:), x(:)
+
+    call error%init()
+    call solver%set_use_cond_check(.true., error)
+
+    a = reshape([ &
+      (+ 1.0_dp, + 0.0_dp), (+ 0.0_dp, + 0.0_dp), &
+      (+ 0.0_dp, + 0.0_dp), (+ 1.0_dp, + 0.0_dp) &
+    ], [2_i4, 2_i4], order =[2_i4, 1_i4])
+    allocate(b(size(a, 1_i4)), x(size(a, 1_i4)))
+
+    a(2_i4, 2_i4) = 1e1_dp
+    call solver%solve(A, b, x, error)
+    call check_if_error_is_not_thrown(error)
+    a(2_i4, 2_i4) = 1e9_dp
+    call solver%solve(A, b, x, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+
+    call solver%set_max_A_cond(1e2_dp, error)
+    a(2_i4, 2_i4) = 1e3_dp
+    call solver%solve(A, b, x, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+    a(2_i4, 2_i4) = 1e9_dp
+    call solver%solve(A, b, x, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+
+    call solver%set_max_A_cond(1e7_dp, error)
+    a(2_i4, 2_i4) = 1e3_dp
+    call solver%solve(A, b, x, error)
+    call check_if_error_is_not_thrown(error)
+    a(2_i4, 2_i4) = 1e6_dp
+    call solver%solve(A, b, x, error)
+    call check_if_error_is_not_thrown(error)
+
+    call check_if_error_is_not_thrown(error)
+  end subroutine max_A_cond_test
+
+  @test
+  subroutine set_get_use_cond_check_test()
+  implicit none (type, external)
+    type(linear_system_solver) :: solver
+    type(exception_type) :: error
+
+    complex(dp), allocatable :: a(:, :), b(:), x(:)
+
+    call error%init()
+
+    call assertTrue ( &
+      condition = solver%get_use_cond_check() .eqv. .false., &
+      message = "incorrect result" &
+    )
+    call solver%set_use_cond_check(.true., error)
+    call assertTrue ( &
+      condition = solver%get_use_cond_check() .eqv. .true., &
+      message = "incorrect result" &
+    )
+    call solver%set_use_cond_check(.false., error)
+    call assertTrue ( &
+      condition = solver%get_use_cond_check() .eqv. .false., &
+      message = "incorrect result" &
+    )
+
+    call check_if_error_is_not_thrown(error)
+  end subroutine set_get_use_cond_check_test
+  @test
+  subroutine use_cond_check_test()
+  implicit none (type, external)
+    type(linear_system_solver) :: solver
+    type(exception_type) :: error
+
+    complex(dp), allocatable :: a(:, :), b(:), x(:)
+
+    call error%init()
+
+    a = reshape([ &
+      (+ 1.0_dp, + 0.0_dp), (+ 0.0_dp, + 0.0_dp), &
+      (+ 0.0_dp, + 0.0_dp), (+ 1.0_dp, + 0.0_dp) &
+    ], [2_i4, 2_i4], order =[2_i4, 1_i4])
+    allocate(b(size(a, 1_i4)), x(size(a, 1_i4)))
+
+    a(2_i4, 2_i4) = 1e1_dp
+    call solver%solve(A, b, x, error)
+    call check_if_error_is_not_thrown(error)
+    a(2_i4, 2_i4) = 1e9_dp
+    call solver%solve(A, b, x, error)
+    call check_if_error_is_not_thrown(error)
+
+    call solver%set_use_cond_check(.true., error)
+
+    a(2_i4, 2_i4) = 1e1_dp
+    call solver%solve(A, b, x, error)
+    call check_if_error_is_not_thrown(error)
+    a(2_i4, 2_i4) = 1e9_dp
+    call solver%solve(A, b, x, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+
+    call solver%set_use_cond_check(.false., error)
+
+    a(2_i4, 2_i4) = 1e1_dp
+    call solver%solve(A, b, x, error)
+    call check_if_error_is_not_thrown(error)
+    a(2_i4, 2_i4) = 1e9_dp
+    call solver%solve(A, b, x, error)
+    call check_if_error_is_not_thrown(error)
+
+    call check_if_error_is_not_thrown(error)
+  end subroutine use_cond_check_test
+
 
 
 
