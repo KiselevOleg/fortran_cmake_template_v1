@@ -13,12 +13,20 @@ private
 
   type, public :: linear_system_solver
   private
-    real(dp) :: min_abs_A_det = 1e-4_dp
+    real(dp) :: min_abs_A_det = 1.0e-4_dp
+    real(dp) :: max_A_cond = 1.0e3_dp
+    logical :: use_cond_check = .false.
   contains
     procedure, public, pass(this) :: solve
 
     procedure, public, pass(this) :: get_min_abs_A_det
     procedure, public, pass(this) :: set_min_abs_A_det
+
+    procedure, public, pass(this) :: get_max_A_cond
+    procedure, public, pass(this) :: set_max_A_cond
+
+    procedure, public, pass(this) :: get_use_cond_check
+    procedure, public, pass(this) :: set_use_cond_check
   end type linear_system_solver
 
   interface
@@ -44,5 +52,36 @@ private
       real(dp), intent(in) :: value
       type(exception_type), intent(inout) :: error
     end subroutine set_min_abs_A_det
+
+    !> If cond A > this value then an exception will be thrown
+    pure real(dp) module function get_max_A_cond(this) result(res)
+    implicit none (type, external)
+      class(linear_system_solver), intent(in) :: this
+    end function get_max_A_cond
+    pure module subroutine set_max_A_cond(this, value, error)
+    implicit none (type, external)
+      class(linear_system_solver), intent(inout) :: this
+      !> new value for max acceptable cond A.
+      !> If cond A > this value then an exception will be thrown
+      real(dp), intent(in) :: value
+      type(exception_type), intent(inout) :: error
+    end subroutine set_max_A_cond
+
+    !> If true then cond value check is performed
+    !> (consider it is heavy operation for more safty
+    !> that can increase performance time several times)
+    pure logical module function get_use_cond_check(this) result(res)
+    implicit none (type, external)
+      class(linear_system_solver), intent(in) :: this
+    end function get_use_cond_check
+    !> If true then cond value check is performed
+    !> (consider it is heavy operation for more safty
+    !> that can increase performance time several times)
+    pure module subroutine set_use_cond_check(this, value, error)
+    implicit none (type, external)
+      class(linear_system_solver), intent(inout) :: this
+      logical, intent(in) :: value
+      type(exception_type), intent(inout) :: error
+    end subroutine set_use_cond_check
   end interface
 end module linear_system

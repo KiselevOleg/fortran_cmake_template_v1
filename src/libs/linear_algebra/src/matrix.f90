@@ -11,7 +11,7 @@ private
   character(len = *), parameter :: module_name = &
     "linear_algebra___matrix"
 
-  public :: trace, norm_matrix, det, inverse, &
+  public :: trace, norm_matrix, cond, det, inverse, &
     pseudo_inverse_moor_penrose_matrix, eigen_numbers, eigen_numbers_and_vectors
 
   !> ||A||_1 = max_j sum_i(|a_ij|)
@@ -47,6 +47,17 @@ private
       integer(i4), intent(in) :: matrix_norm_type
       type(exception_type), intent(inout) :: error
     end subroutine norm_matrix
+    !> calculate a condition number of a matrix
+    !>
+    !> cond(A) = ||A|| * ||A^{-1}||
+    impure module subroutine cond(matrix, res, matrix_norm_type, error)
+    implicit none (type, external)
+      complex(dp), intent(in) :: matrix(:, :)
+      real(dp), intent(out) :: res
+      !> enum (see public contrants in this module)
+      integer(i4), intent(in) :: matrix_norm_type
+      type(exception_type), intent(inout) :: error
+    end subroutine cond
     !> calculate matrix determinant
     impure module subroutine det(matrix, res, error)
     implicit none (type, external)

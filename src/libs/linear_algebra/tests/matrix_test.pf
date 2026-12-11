@@ -1,6 +1,6 @@
 @test
 module matrix_test
-use linear_algebra___matrix, only: trace, norm_matrix, det, inverse, &
+use linear_algebra___matrix, only: trace, norm_matrix, cond, det, inverse, &
     pseudo_inverse_moor_penrose_matrix, eigen_numbers, eigen_numbers_and_vectors, &
 
     matrix_norm_type_1, matrix_norm_type_2, matrix_norm_type_Frobenius, matrix_norm_type_Infinity, &
@@ -334,6 +334,162 @@ contains
 
     call check_if_error_is_not_thrown(error)
   end subroutine norm_matrix_test_norm_empty_matrix
+
+  @test
+  subroutine cond_test()
+  implicit none (type, external)
+    type(exception_type) :: error
+
+    complex(dp), allocatable :: a(:, :)
+
+    integer(i4) :: i, j
+    real(dp) :: res
+
+    call error%init()
+
+    a = reshape([ &
+      (+ 1.0_dp, + 1.0_dp), (- 1.0_dp, + 0.0_dp), (- 2.0_dp, + 0.0_dp), &
+      (+ 3.0_dp, - 1.0_dp), (+ 0.0_dp, + 1.0_dp), (+ 0.0_dp, + 2.0_dp), &
+      (+ 2.0_dp, + 0.0_dp), (+ 1.0_dp, + 1.0_dp), (+ 2.0_dp, - 2.0_dp) &
+    ], [3_i4, 3_i4], order = [2_i4, 1_i4])
+
+    call cond(a, res, matrix_norm_type_1, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = 17.6251184000825_dp, &
+      actual = res, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+    call cond(a, res, matrix_norm_type_2, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = 10.2852458353314_dp, &
+      actual = res, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+    call cond(a, res, matrix_norm_type_Frobenius, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = 7.5_dp * sqrt(3.0_dp), &
+      actual = res, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+    call cond(a, res, matrix_norm_type_Infinity, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = 19.2344426233467_dp, &
+      actual = res, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    a = reshape([ &
+      (+ 1.0_dp, + 0.0_dp), (+ 10.0_dp, + 0.0_dp), &
+      (+ 100.0_dp, + 0.0_dp), (+ 1001.0_dp, + 0.0_dp) &
+    ], [2_i4, 2_i4], order = [2_i4, 1_i4])
+
+    call cond(a, res, matrix_norm_type_1, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = 1113111.0_dp, &
+      actual = res, &
+      tolerance = 1.0e-7_dp, &
+      message = "incorrect result" &
+    )
+    call cond(a, res, matrix_norm_type_2, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = 1012101.99999902_dp, &
+      actual = res, &
+      tolerance = 1.0e-7_dp, &
+      message = "incorrect result" &
+    )
+    call cond(a, res, matrix_norm_type_Frobenius, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = 1012102.0_dp, &
+      actual = res, &
+      tolerance = 1.0e-7_dp, &
+      message = "incorrect result" &
+    )
+    call cond(a, res, matrix_norm_type_Infinity, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = 1113111.0_dp, &
+      actual = res, &
+      tolerance = 1.0e-7_dp, &
+      message = "incorrect result" &
+    )
+
+    call check_if_error_is_not_thrown(error)
+  end subroutine cond_test
+  @test
+  subroutine cond_test_incorrect()
+  implicit none (type, external)
+    type(exception_type) :: error
+
+    complex(dp), allocatable :: a(:, :)
+
+    integer(i4) :: i, j
+    real(dp) :: res
+
+    call error%init()
+
+    a = reshape([ &
+      (+ 1.0_dp, + 1.0_dp), (- 1.0_dp, + 0.0_dp), (- 2.0_dp, + 0.0_dp), &
+      (+ 2.0_dp, + 0.0_dp), (+ 1.0_dp, + 1.0_dp), (+ 2.0_dp, - 2.0_dp) &
+    ], [2_i4, 3_i4], order = [2_i4, 1_i4])
+    call cond(a, res, matrix_norm_type_1, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+
+    deallocate(a)
+    allocate(a(0_i4, 0_i4))
+    call cond(a, res, matrix_norm_type_1, error)
+    call check_if_error_is_thrown(error)
+    call error%clear()
+
+    deallocate(a)
+    allocate(a(1_i4, 1_i4))
+    a(1_i4, 1_i4) = (3.0_dp, 4.0_dp)
+    call cond(a, res, matrix_norm_type_1, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = 1.0_dp, &
+      actual = res, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+    call cond(a, res, matrix_norm_type_2, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = 1.0_dp, &
+      actual = res, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+    call cond(a, res, matrix_norm_type_Frobenius, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = 1.0_dp, &
+      actual = res, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+    call cond(a, res, matrix_norm_type_Infinity, error)
+    call check_if_error_is_not_thrown(error)
+    call assertEqual( &
+      expected = 1.0_dp, &
+      actual = res, &
+      tolerance = 1.0e-13_dp, &
+      message = "incorrect result" &
+    )
+
+    call check_if_error_is_not_thrown(error)
+  end subroutine cond_test_incorrect
 
   @test
   subroutine det_test()

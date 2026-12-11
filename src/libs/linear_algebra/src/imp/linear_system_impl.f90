@@ -8,7 +8,7 @@ implicit none (type, external)
   contains
 
   module procedure solve
-  use linear_algebra___matrix, only: trace, norm_matrix, det, inverse, &
+  use linear_algebra___matrix, only: trace, norm_matrix, cond, det, inverse, &
     pseudo_inverse_moor_penrose_matrix, eigen_numbers, eigen_numbers_and_vectors, &
 
     matrix_norm_type_1, matrix_norm_type_2, matrix_norm_type_Frobenius, matrix_norm_type_Infinity, &
@@ -32,6 +32,23 @@ implicit none (type, external)
           condition = abs(d) >= this%min_abs_A_det &
         )
       end block
+
+      if (this%use_cond_check) then
+        block
+          real(dp) :: c
+
+          call cond(A, c, matrix_norm_type_1, error)
+
+          call error%throw_if_not ( &
+            where = module_name // "." // procedure_name, &
+            kind_type = EXCEPTION_KIND_TYPE_ERROR, &
+            message = "cond A is too large", &
+            condition = c < this%max_A_cond &
+          )
+        end block
+      end if
+
+      if (error%has_thrown()) return
     end block validation
 
     block
@@ -70,4 +87,59 @@ implicit none (type, external)
       this%min_abs_A_det = value
     end block
   end procedure set_min_abs_A_det
+
+  module procedure get_max_A_cond
+    character(len = *), parameter :: procedure_name = "get_max_A_cond"
+
+    ! validation: block
+    !   if (error%has_thrown()) return
+    ! end block validation
+
+    block
+      res = this%max_A_cond
+    end block
+  end procedure get_max_A_cond
+  module procedure set_max_A_cond
+    character(len = *), parameter :: procedure_name = "set_max_A_cond"
+
+    validation: block
+      if (error%has_thrown()) return
+
+      call error%throw_if_not ( &
+        where = module_name // "." // procedure_name, &
+        kind_type = EXCEPTION_KIND_TYPE_ERROR, &
+        message = "max_A_cond must be > 1", &
+        condition = value > 1.0_dp &
+      )
+
+      if (error%has_thrown()) return
+    end block validation
+
+    block
+      this%max_A_cond = value
+    end block
+  end procedure set_max_A_cond
+
+  module procedure get_use_cond_check
+    character(len = *), parameter :: procedure_name = "get_use_cond_check"
+
+    ! validation: block
+    !   if (error%has_thrown()) return
+    ! end block validation
+
+    block
+      res = this%use_cond_check
+    end block
+  end procedure get_use_cond_check
+  module procedure set_use_cond_check
+    character(len = *), parameter :: procedure_name = "set_use_cond_check"
+
+    validation: block
+      if (error%has_thrown()) return
+    end block validation
+
+    block
+      this%use_cond_check = value
+    end block
+  end procedure set_use_cond_check
 end submodule linear_system_impl
