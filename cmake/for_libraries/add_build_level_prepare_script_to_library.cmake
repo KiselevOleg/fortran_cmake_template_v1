@@ -1,5 +1,5 @@
 # ==========================================================
-# RUN EXECUTABLE SCIPT EACH TIME BEFORE BUILD PROJECT FOR A LIBRARY
+# RUN EXECUTABLE SCRIPT EACH TIME BEFORE BUILD PROJECT FOR A LIBRARY
 # ==========================================================
 
 execute_process(

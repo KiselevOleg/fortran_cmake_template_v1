@@ -28,7 +28,7 @@ private
     implicit none (type, external)
     end function integration_element_gauss3_constructor
 
-    !> compulting an inlegral value on a small linear path
+    !> computing an integral value on a small linear path
     recursive complex(dp) module function run(this, func, a, b) result(res)
     implicit none (type, external)
       class(integration_element_gauss3_obj), intent(in) :: this

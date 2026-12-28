@@ -4,7 +4,7 @@
 !> with explicit description of path parts
 !> for not standard complex integration
 !>
-!> with all premade tools avaible
+!> with all premade tools available
 !>
 !> @example
 !>

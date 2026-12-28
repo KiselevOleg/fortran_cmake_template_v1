@@ -14,7 +14,7 @@
 !>
 !>     end == end_boundary_point - an end point where this path part has a finish
 !>
-!>     curve(t) - a function for describing a path aurve x(t) where t - parameter
+!>     curve(t) - a function for describing a path curve x(t) where t - parameter
 !>
 !>     scale - a scale parameter for describing "depth" of the curve between [start ,end]
 !>     (only for the direction perpendicular to this segment)
@@ -43,7 +43,7 @@
 !>
 !>     angle(new Im axis, original Im axis) == angle(new Re axis, original Re axis)
 !>
-!>     2) Integration func on this curve in this new coordinat system laid on the original system
+!>     2) Integration func on this curve in this new coordinate system laid on the original system
 !>
 !>     \int_\Gamma f(x) dx = \int\limits_{-1}^{1} f(x(t)) x'(t) dt
 !>
@@ -55,7 +55,7 @@
 !>
 !>     x'(z) - the curve tangent component
 !>
-!> or this can be imaginied with this (porentialy using) formula that describes
+!> or this can be imagined with this (potentially using) formula that describes
 !> the integration curve that is constructed from the curve function
 !>
 !>     x(t) = start + (end − start) * 2 * (t + 1) ​ + i * scale * curve(t)
@@ -71,7 +71,7 @@
 !>     scale = 4
 !>
 !>     then the path part is a half circle that is on Re >= 1 halfspace
-!>     of the original coordinat system
+!>     of the original coordinate system
 !>
 !>```txt
 !>Im /|\.
@@ -142,7 +142,7 @@
 !>         start_boundary_point = (5, 1) and end_boundary_point = (1, 1)
 !>
 !>         it is a half circle on Im >= 1
-!>         (with changing dirrection of tangent due to
+!>         (with changing direction of tangent due to
 !>         changing ordering the start and the end points)
 !>
 !>```txt
@@ -183,7 +183,7 @@ private
     procedure, pass(this) :: start_projection_point => start_projection_point
     procedure, pass(this) :: end_projection_point => end_projection_point
 
-    procedure, private, pass(this) :: set_boundary_points_preparate => set_boundary_points_preparate
+    procedure, private, pass(this) :: set_boundary_points_prepare => set_boundary_points_prepare
   end type integration_path_part_custom_curve_obj
 
   abstract interface
@@ -207,21 +207,22 @@ private
       !>
       !> (x in [- 1, 1], max(curve(x)) == 1, curve(- 1d0) == 0d0, curve(1d0) == 0d0)
       procedure(curve_form) :: curve
-      !> a scale value for set a depth of curve (max distanse from a line [start, end])
+      !> a scale value for set a depth of curve (max distance from a line [start, end])
       !> (a possible formula for depth = curve(t) * scale)
       real(dp), intent(in) :: scale
       !> if (.not. present(without_checking_curve) .or. .true.) then
       !> check if curve is incorrect by counting it in many points
       !>
-      !> it is not reconebd if the integrator builder object is used in hard perfomance compalting
+      !> it is not recommended if the integrator builder object is used in
+      !> hard performance calculation
       !> or if the function is too slow or has important side effects
       !>
       !> default is .true. due to it is considered by default that this function is pure and light
-      !> and the integrator builder object is outside hard perfomance compulting
+      !> and the integrator builder object is outside hard performance computing
       !> (using ideology that for not critical performance code
-      !> safe, flexibility, control, validation, evidence, undertrandability,
+      !> safe, flexibility, control, validation, evidence, understandability,
       !> code clean, predictability
-      !> are more importante than performance and code size)
+      !> are more important than performance and code size)
       logical, optional, intent(in) :: without_checking_curve
     end function integration_path_part_custom_curve_constructor
 
@@ -232,9 +233,9 @@ private
       procedure(integrated_function_type) :: func
       real(dp), intent(in) :: x
     end function projection_function_obj
-    !> get a dirrection of current integral step
+    !> get a direction of current integral step
     !> delta -> abs(delta) for real projection function integration
-    !> and delta mult for considering imag part
+    !> and delta multiply for considering imag part
     pure complex(dp) module function normalized_delta_obj(this, x, dx) result(res)
     implicit none (type, external)
       class(integration_path_part_custom_curve_obj), intent(in) :: this
@@ -257,11 +258,11 @@ private
 
   interface
     !> set a start and last point of the path part
-    pure module subroutine set_boundary_points_preparate(this, start, end)
+    pure module subroutine set_boundary_points_prepare(this, start, end)
     implicit none (type, external)
       class(integration_path_part_custom_curve_obj), intent(inout) :: this
       complex(dp), intent(in) :: start
       complex(dp), intent(in) :: end
-    end subroutine set_boundary_points_preparate
+    end subroutine set_boundary_points_prepare
   end interface
 end module integration_path_part_custom_curve

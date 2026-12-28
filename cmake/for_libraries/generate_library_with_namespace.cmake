@@ -1,5 +1,5 @@
 # ==========================================================
-# STATIC LIBRARY WIRH AUTO NAMESPACE
+# STATIC LIBRARY WITH AUTO NAMESPACE
 # ==========================================================
 
 if (NOT DEFINED OUTPUT_STRUCTURE__NAMES)

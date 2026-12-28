@@ -1,14 +1,14 @@
 !> @author Haart
 !>
-!> integration template for compulting an integral on a projection function from
+!> integration template for computing an integral on a projection function from
 !> integration_path_part using a given integration element
 !>
 !> for example it can be simple sum of elements with constant step (sor simplest algorithms)
 !>   integral = sum([(element(x(i), x(i + 1)), i = 1, N])
 !>
-!> or reculculation algorithm template for constant step
+!> or recalculation algorithm template for constant step
 !>
-!> or reculculation algorithm template for dynamic step
+!> or recalculation algorithm template for dynamic step
 !>
 !> or sum of integral elements by a given array x in constructor
 module integration_template
@@ -31,7 +31,7 @@ private
   end type integration_template_obj
 
   abstract interface
-    !> compulting an inlegral value on a small linear path
+    !> computing an integral value on a small linear path
     recursive &
     complex(dp) function run_type(this, func, a, b, integration_element, eps, normalized_delta)
     import :: &

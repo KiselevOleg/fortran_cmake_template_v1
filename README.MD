@@ -324,7 +324,7 @@ pip install fortls
 fortls --version
 which fortls
 
-# for coplime some external dependencies (may be useful)
+# for compile some external dependencies (may be useful)
 pip install fpm
 fpm --version
 which fpm
@@ -360,6 +360,6 @@ and hdf5 that is its dependency [hdf5](https://github.com/HDFGroup/hdf5.git)
 - fortran-regex for regular expression tools.
 [fortran_regex](https://github.com/perazz/fortran-regex.git)
 
-- fortran-standart-library for standard algorithms implementatons.
-[fortran-standart-library](https://github.com/fortran-lang/stdlib)
+- fortran-standard-library for standard algorithms implementations.
+[fortran-standard-library](https://github.com/fortran-lang/stdlib)
 with [oneMKL](https://www.intel.com/content/www/us/en/developer/tools/oneapi/onemkl-download.html)

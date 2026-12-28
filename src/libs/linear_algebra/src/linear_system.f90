@@ -68,14 +68,14 @@ private
     end subroutine set_max_A_cond
 
     !> If true then cond value check is performed
-    !> (consider it is heavy operation for more safty
+    !> (consider it is heavy operation for more safety
     !> that can increase performance time several times)
     pure logical module function get_use_cond_check(this) result(res)
     implicit none (type, external)
       class(linear_system_solver), intent(in) :: this
     end function get_use_cond_check
     !> If true then cond value check is performed
-    !> (consider it is heavy operation for more safty
+    !> (consider it is heavy operation for more safety
     !> that can increase performance time several times)
     pure module subroutine set_use_cond_check(this, value, error)
     implicit none (type, external)

@@ -20,7 +20,7 @@ implicit none (type, external)
     )
 
     call error_assert(location = "program" // ".main", &
-      message = "incorrect exception behaviour", &
+      message = "incorrect exception behavior", &
       condition = exception%has_thrown() &
     )
 

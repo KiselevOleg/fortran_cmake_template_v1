@@ -34,28 +34,28 @@ private
 
     procedure, private, pass(this) :: last_start_previous
     procedure, private, pass(this) ::  last_start_new
-    !> it is recommended to use this instead of transfer boundary point value dirrectly
-    !> while a builder is assempled
+    !> it is recommended to use this instead of transfer boundary point value directly
+    !> while a builder is assembled
     !>
     !> last_start() for get the last value
     !>
     !> last_start(new_value) for get the new value
     !> (in this case only visual effect (no side effect in a builder object))
     !>
-    !> for confortable inserting new values and not repeating old values
+    !> for comfortable inserting new values and not repeating old values
     !> and replace the standard value for all future path parts
     generic :: last_start => last_start_previous, last_start_new
     procedure, private, pass(this) :: last_end_previous
     procedure, private, pass(this) :: last_end_new
-    !> it is recommended to use this instead of transfer boundary point value dirrectly
-    !> while a builder is assempled
+    !> it is recommended to use this instead of transfer boundary point value directly
+    !> while a builder is assembled
     !>
     !> last_end() for get the last value
     !>
     !> last_end(new_value) for get the new value
     !> (in this case only visual effect (no side effect in a builder object))
     !>
-    !> for confortable inserting new values and not repeating old values
+    !> for comfortable inserting new values and not repeating old values
     !> and replace the standard value for all future path parts
     generic :: last_end => last_end_previous, last_end_new
 
@@ -97,12 +97,12 @@ private
       class(integrator_builder_obj), intent (inout) :: this
       class(integration_path_part_obj), intent(in) :: path_part
     end subroutine add_new_path_part
-    !> add integration strategy for this intagration part
-    !> if it is not setted then the last part value is used
+    !> add integration strategy for this integration part
+    !> if it is not set then the last part value is used
     module subroutine part_integration_strategy(this, template, element)
     implicit none (type, external)
       class(integrator_builder_obj), intent (inout) :: this
-      !> an integration template for compulting integral on a large domain
+      !> an integration template for computing integral on a large domain
       class(integration_template_obj), intent(in) :: template
       !> an integration element formula for a tiny domain (integration step)
       class(integration_element_obj), intent(in) :: element
@@ -127,7 +127,7 @@ private
       complex(dp), intent(in) :: value
     end function last_end_new
 
-    !> change a current path partstart boundary point
+    !> change a current path part start boundary point
     module subroutine set_boundary_points(this, start, end)
     implicit none (type, external)
       class(integrator_builder_obj), intent (inout) :: this
@@ -135,9 +135,9 @@ private
       complex(dp), intent(in) :: end
     end subroutine set_boundary_points
 
-    !> add constaint on min distance between boundary points for this path part
-    !> default value is setted by default for the first path part
-    !> if it is not setted then the last part value is used
+    !> add constant on min distance between boundary points for this path part
+    !> default value is set by default for the first path part
+    !> if it is not set then the last part value is used
     module subroutine set_min_abs_point_difference_between_boundary_points(this, value)
     implicit none (type, external)
       class(integrator_builder_obj), intent (inout) :: this
@@ -151,7 +151,7 @@ private
     end subroutine set_max_abs_point_coordinate_value
 
     !> set an integration strategy
-    !> if it is not setted then the last strategy is used
+    !> if it is not set then the last strategy is used
     module subroutine set_accuracy(this, eps)
     implicit none (type, external)
       class(integrator_builder_obj), intent (inout) :: this

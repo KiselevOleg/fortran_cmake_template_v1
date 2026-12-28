@@ -1,5 +1,5 @@
 # ==========================================================
-# STATIC LIBRARY WIRH PACKAGE SYSTEM
+# STATIC LIBRARY WITH PACKAGE SYSTEM
 # ==========================================================
 
 get_filename_component(LIBRARY_NAME ${CMAKE_CURRENT_SOURCE_DIR} NAME_WE)
@@ -17,9 +17,9 @@ endif ()
 if (NOT DEFINED OUTPUT_FILE_NAMES)
   set(OUTPUT_FILE_NAMES "")
 endif ()
-function(get_output_file_dir relavile_structure_file_dir output_file_dir)
-  get_filename_component(fname ${relavile_structure_file_dir} NAME_WE)
-  get_filename_component(fdir_absolute ${relavile_structure_file_dir} ABSOLUTE)
+function(get_output_file_dir relative_structure_file_dir output_file_dir)
+  get_filename_component(fname ${relative_structure_file_dir} NAME_WE)
+  get_filename_component(fdir_absolute ${relative_structure_file_dir} ABSOLUTE)
   file(RELATIVE_PATH fdir_rel "${CMAKE_CURRENT_SOURCE_DIR}" "${fdir_absolute}")
 
   get_filename_component(fdir "${fdir_rel}" DIRECTORY)

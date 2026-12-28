@@ -553,7 +553,7 @@ contains
   end subroutine integrator_test_circle_paths_with_poles
 
   @test
-  subroutine integrator_test_regilar_surf()
+  subroutine integrator_test_regular_surf()
     implicit none (type, external)
     type(integrator_obj) :: integrator_inner, integrator_outer
 
@@ -689,7 +689,7 @@ contains
 
       res = (0d0, 1d0)
     end function surf_5
-  end subroutine integrator_test_regilar_surf
+  end subroutine integrator_test_regular_surf
 
   @test
   subroutine integrator_test_surf_polar_system_Im_under_near_r_1()

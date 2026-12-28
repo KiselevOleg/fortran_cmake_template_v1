@@ -238,7 +238,7 @@ contains
   @before
   subroutine BeforeAll()
   implicit none (type, external)
-    print *, "srart tests"
+    print *, "start tests"
   end subroutine BeforeAll
 
   @after

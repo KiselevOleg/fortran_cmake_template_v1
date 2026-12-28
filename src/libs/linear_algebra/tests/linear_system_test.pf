@@ -11,7 +11,7 @@ use, intrinsic :: iso_fortran_env, only: sp => real32, dp => real64, qp => real1
   i1 => int8, i2 => int16, i4 => int32, i8 => int64
 implicit none (type, external)
 public
-  character(len = *), parameter :: module_name = "lineral_algebra___linear_system_test"
+  character(len = *), parameter :: module_name = "linear_algebra___linear_system_test"
 contains
   @test
   subroutine solve_test()
@@ -401,7 +401,7 @@ contains
   @before
   subroutine BeforeAll()
   implicit none (type, external)
-    print *, "srart tests"
+    print *, "start tests"
   end subroutine BeforeAll
 
   @after

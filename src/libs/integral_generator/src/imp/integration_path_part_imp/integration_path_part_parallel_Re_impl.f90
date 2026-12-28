@@ -56,10 +56,10 @@ implicit none (type, external)
     end associate
   end procedure end_projection_point
 
-  module procedure set_boundary_points_preparate
+  module procedure set_boundary_points_prepare
     call error_assert(location = module_name // ".set_boundary_points", &
       message = "|Im(start - end)| < 1d-12", &
       condition = equals(aimag(start - end), 0d0, 1d-12) &
     )
-  end procedure set_boundary_points_preparate
+  end procedure set_boundary_points_prepare
 end submodule integration_path_part_parallel_Re_impl

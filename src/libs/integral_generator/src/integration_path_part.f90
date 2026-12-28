@@ -29,8 +29,8 @@ private
     procedure(start_projection_point_type), deferred, pass(this) :: start_projection_point
     procedure(end_projection_point_type), deferred, pass(this) :: end_projection_point
 
-    procedure(set_boundary_points_preparate_type), private, deferred, pass(this) :: &
-      set_boundary_points_preparate
+    procedure(set_boundary_points_prepare_type), private, deferred, pass(this) :: &
+      set_boundary_points_prepare
 
     procedure, pass(this) :: set_boundary_points
     procedure, pass(this) :: get_start_point
@@ -65,10 +65,10 @@ private
       procedure(integrated_function_type) :: func
       real(dp), intent(in) :: x
     end function projection_function_obj_type
-    !> get a dirrection of current integral step
+    !> get a direction of current integral step
     !>
-    !> delta - multiply koeficient for real projection function integration
-    !> that connects the real projection and coresponding imag line
+    !> delta - multiply coefficient for real projection function integration
+    !> that connects the real projection and corresponding imag line
     pure complex(dp) function normalized_delta_obj_type(this, x, dx)
     import :: integration_path_part_obj, dp
     implicit none (type, external)
@@ -95,13 +95,13 @@ private
   end interface
 
   abstract interface
-    pure subroutine set_boundary_points_preparate_type(this, start, end)
+    pure subroutine set_boundary_points_prepare_type(this, start, end)
     import :: integration_path_part_obj, dp
     implicit none (type, external)
       class(integration_path_part_obj), intent(inout) :: this
       complex(dp), intent(in) :: start
       complex(dp), intent(in) :: end
-    end subroutine set_boundary_points_preparate_type
+    end subroutine set_boundary_points_prepare_type
   end interface
 
   interface

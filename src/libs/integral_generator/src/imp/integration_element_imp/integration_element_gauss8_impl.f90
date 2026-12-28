@@ -13,7 +13,7 @@ implicit none (type, external)
     real(dp), parameter :: domain(4) = [&
       0.1834346425d0, 0.5255324099d0, 0.7966664774d0, 0.9602898565d0 &
     ]
-    real(dp), parameter :: koef(4) = [&
+    real(dp), parameter :: coef(4) = [&
       0.3626837834d0, 0.3137066459d0, 0.2223810345d0, 0.1012285363d0 &
     ]
 
@@ -36,14 +36,14 @@ implicit none (type, external)
     )
 
     res = 0d0
-    res = res + koef(4) * func(unnorm(a, b, - domain(4)))
-    res = res + koef(3) * func(unnorm(a, b, - domain(3)))
-    res = res + koef(2) * func(unnorm(a, b, - domain(2)))
-    res = res + koef(1) * func(unnorm(a, b, - domain(1)))
-    res = res + koef(1) * func(unnorm(a, b, domain(1)))
-    res = res + koef(2) * func(unnorm(a, b, domain(2)))
-    res = res + koef(3) * func(unnorm(a, b, domain(3)))
-    res = res + koef(4) * func(unnorm(a, b, domain(4)))
+    res = res + coef(4) * func(unnorm(a, b, - domain(4)))
+    res = res + coef(3) * func(unnorm(a, b, - domain(3)))
+    res = res + coef(2) * func(unnorm(a, b, - domain(2)))
+    res = res + coef(1) * func(unnorm(a, b, - domain(1)))
+    res = res + coef(1) * func(unnorm(a, b, domain(1)))
+    res = res + coef(2) * func(unnorm(a, b, domain(2)))
+    res = res + coef(3) * func(unnorm(a, b, domain(3)))
+    res = res + coef(4) * func(unnorm(a, b, domain(4)))
     res = res * 0.5d0 * (b - a)
 
     contains

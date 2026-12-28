@@ -5,7 +5,7 @@ use system_exception___assert, only: error_assert, error_assert_not, &
 use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan, ieee_signaling_nan, &
   ieee_is_nan
 implicit none (type, external)
-  real(dp), parameter :: MAX_ABS_POINT_COORDINATE_VALUE_DEFAULT = 1000d0
+  real(dp), parameter :: MAX_ABS_POINT_coordinate_VALUE_DEFAULT = 1000d0
   real(dp), parameter :: EPS_DEFAULT = 1d-3
   real(dp), parameter :: MIN_ABS_POINT_DIFFERENCE_BETWEEN_START_AND_END_POINTS_DEFAULT = 1d-7
 
@@ -23,7 +23,7 @@ implicit none (type, external)
     allocate(this%part(this%path_part_size))
 
     this%eps = EPS_DEFAULT
-    this%max_abs_point_coordinate_value = MAX_ABS_POINT_COORDINATE_VALUE_DEFAULT
+    this%max_abs_point_coordinate_value = MAX_ABS_POINT_coordinate_VALUE_DEFAULT
 
     this%path_part_size = 0
   end procedure integrator_builder_constructor
@@ -176,17 +176,17 @@ implicit none (type, external)
       do concurrent (i = 1:part_size)
         call error_assert(location = module_name // &
           ".check_correct", &
-          message = "at least 1 path part is not setted", &
+          message = "at least 1 path part is not set", &
           condition = allocated(this%part(i)%path_part) &
         )
         call error_assert(location = module_name // &
           ".check_correct", &
-          message = "at least 1 integrate strategy is not setted", &
+          message = "at least 1 integrate strategy is not set", &
           condition = allocated(this%part(i)%integrate_template) &
         )
         call error_assert(location = module_name // &
           ".check_correct", &
-          message = "at least 1 integrate strategy is not setted", &
+          message = "at least 1 integrate strategy is not set", &
           condition = allocated(this%part(i)%integrate_element) &
         )
 

@@ -175,7 +175,8 @@ contains
       )
     end associate
 
-    call part%set_boundary_points((1d0, 1d0), (2d0, - 4d0)) ! an elipse instead of a circle
+    ! an ellipse instead of a circle
+    call part%set_boundary_points((1d0, 1d0), (2d0, - 4d0))
 
     call assertEqual(&
       expected = (1d0, 1d0), &
@@ -510,7 +511,7 @@ contains
       * (- 3d0, 1d0) / abs((- 3d0, 1d0)), &
       v_rotated => cmplx(abs((- 3d0, 1d0)) / 2d0 / 3.14169265358979d0, 1d0) &
       * (- 3d0, 1d0) / abs((- 3d0, 1d0)), &
-      dirrection => (- 3d0, 1d0) / abs((- 3d0, 1d0)) &
+      direction => (- 3d0, 1d0) / abs((- 3d0, 1d0)) &
     )
       call assertEqual(&
         expected = v / abs(v), &
@@ -519,7 +520,7 @@ contains
         message = "incorrect result" &
       )
       call assertEqual(&
-        expected = dirrection, &
+        expected = direction, &
         actual = norm_number(part%normalized_delta(x = - 0.5d0, dx = 1d-9)), &
         tolerance = 1d-6, &
         message = "incorrect result" &
@@ -531,7 +532,7 @@ contains
         message = "incorrect result" &
       )
       call assertEqual(&
-        expected = dirrection, &
+        expected = direction, &
         actual = norm_number(part%normalized_delta(x = 0.5d0, dx = 1d-9)), &
         tolerance = 1d-6, &
         message = "incorrect result" &

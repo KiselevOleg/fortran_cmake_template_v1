@@ -13,7 +13,7 @@
 # cmake --build build --target test
 # ctest --test-dir ./build --verbose
 # cmake --build build --target clean
-#################### CREATE_DEPENDINCES_GRAPH ##############################
+#################### CREATE_DEPENDENCIES_GRAPH ##############################
 # cmake ... --graphviz=./build/depends.dotdepends.dot
 # dot -Tpng -o depends.png depends.dot
 #################### RUN_EXECUTABLE_BINARY ##############################
@@ -53,7 +53,7 @@ endif ()
 
 
 # ==========================================================
-# SETIINGS
+# SETTINGS
 # ==========================================================
 
 include(cmake/add_dependencies.cmake)

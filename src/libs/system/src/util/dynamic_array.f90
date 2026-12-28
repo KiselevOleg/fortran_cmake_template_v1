@@ -1,7 +1,7 @@
 !> @author Haart
 !>
-!> A dynamic size array for not high-perfomance-required code.
-!> For easy way to get allocatable array with ubdefined size.
+!> A dynamic size array for not high-performance-required code.
+!> For easy way to get allocatable array with undefined size.
 !> Supported only primitive types.
 module dynamic_array
 use, intrinsic :: iso_fortran_env, only: sp => real32, dp => real64, qp => real128, &
@@ -58,7 +58,7 @@ private
       class(dynamic_array_real64), intent(inout) :: this
       real(dp), intent(in) :: x
     end subroutine add_last_real64
-    !> delete the last element (decrement its size by 1 with loosing a coresponding value)
+    !> delete the last element (decrement its size by 1 with loosing a corresponding value)
     module subroutine delete_last_real64(this)
     implicit none (type, external)
       class(dynamic_array_real64), intent(inout) :: this
@@ -142,7 +142,7 @@ private
       class(dynamic_array_int32), intent(inout) :: this
       integer(i4), intent(in) :: x
     end subroutine add_last_int32
-    !> delete the last element (decrement its size by 1 with loosing a coresponding value)
+    !> delete the last element (decrement its size by 1 with loosing a corresponding value)
     module subroutine delete_last_int32(this)
     implicit none (type, external)
       class(dynamic_array_int32), intent(inout) :: this
@@ -226,7 +226,7 @@ private
       class(dynamic_array_complex64), intent(inout) :: this
       complex(dp), intent(in) :: x
     end subroutine add_last_complex64
-    !> delete the last element (decrement its size by 1 with loosing a coresponding value)
+    !> delete the last element (decrement its size by 1 with loosing a corresponding value)
     module subroutine delete_last_complex64(this)
     implicit none (type, external)
       class(dynamic_array_complex64), intent(inout) :: this

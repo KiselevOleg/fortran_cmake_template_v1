@@ -19,7 +19,7 @@ private
 
   !> for useful tracing print in code
   !>
-  !> for more complicated usecases it is recommented to create other formatters
+  !> for more complicated usecases it is recommended to create other formatters
   interface print_exception
     procedure print_exception_to_file
     procedure print_exception_to_console
@@ -153,7 +153,7 @@ private
 
     !> check if cause is
     !>
-    !> cause - an exception that has been thrown after consireded exception
+    !> cause - an exception that has been thrown after considered exception
     !> It is supposed to get trace of the error
     pure module logical function has_cause(this) result(res)
     implicit none (type, external)
