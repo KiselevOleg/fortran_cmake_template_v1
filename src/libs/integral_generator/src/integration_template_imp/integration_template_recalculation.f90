@@ -39,7 +39,7 @@ private
       real(dp), optional, intent(in) :: init_step
     end function integration_template_recalculation_constructor
 
-    !> compulting an inlegral value on a small linear path
+    !> computing an integral value on a small linear path
     recursive complex(dp) module function run( &
       this, &
       func, a, b, &

@@ -10,7 +10,7 @@ implicit none (type, external)
       call error%throw_if_not ( &
         where = module_name // ".regex_match", &
         kind_type = EXCEPTION_KIND_TYPE_ERROR, &
-        message = "regex object must be compilled", &
+        message = "regex object must be compiled", &
         ! code = 0_i4, &
         condition = this%compiled_regex &
       )

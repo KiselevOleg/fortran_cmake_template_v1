@@ -25,7 +25,7 @@ private
     procedure, pass(this) :: start_projection_point => start_projection_point
     procedure, pass(this) :: end_projection_point => end_projection_point
 
-    procedure, private, pass(this) :: set_boundary_points_preparate => set_boundary_points_preparate
+    procedure, private, pass(this) :: set_boundary_points_prepare => set_boundary_points_prepare
   end type integration_path_part_parallel_Im_obj
 
   interface
@@ -44,9 +44,9 @@ private
       procedure(integrated_function_type) :: func
       real(dp), intent(in) :: x
     end function projection_function_obj
-    !> get a dirrection of current integral step
+    !> get a direction of current integral step
     !> delta -> abs(delta) for real projection function integration
-    !> and delta mult for considering imag part
+    !> and delta multiply for considering imag part
     pure complex(dp) module function normalized_delta_obj(this, x, dx) result(res)
     implicit none (type, external)
       class(integration_path_part_parallel_Im_obj), intent(in) :: this
@@ -69,11 +69,11 @@ private
 
   interface
     !> set a start and last point of the path part
-    pure module subroutine set_boundary_points_preparate(this, start, end)
+    pure module subroutine set_boundary_points_prepare(this, start, end)
     implicit none (type, external)
       class(integration_path_part_parallel_Im_obj), intent(inout) :: this
       complex(dp), intent(in) :: start
       complex(dp), intent(in) :: end
-    end subroutine set_boundary_points_preparate
+    end subroutine set_boundary_points_prepare
   end interface
 end module integration_path_part_parallel_Im

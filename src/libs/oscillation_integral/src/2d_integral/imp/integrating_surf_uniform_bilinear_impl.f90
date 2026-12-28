@@ -225,7 +225,7 @@ implicit none (type, external)
       complex(dp) :: q11, q12, q21, q22
       real(dp) :: x1, x2, y1, y2
 
-      complex(dp) :: Int, Intx, Inty, Intxy
+      complex(dp) :: Int, int_x, int_y, int_xy
 
       integer(i4) :: i, j, k
 
@@ -294,32 +294,32 @@ implicit none (type, external)
               Int = Int + (exp(ci * omega_x * x2) - exp(ci * omega_x * x1)) / (ci * omega_x)
               Int = Int * (exp(ci * omega_y * y2) - exp(ci * omega_y * y1)) / (ci * omega_y)
 
-              Intx = 0.0_dp
-              Intx = Intx + &
+              int_x = 0.0_dp
+              int_x = int_x + &
                 ( &
                   (ci * omega_x * x2 - 1.0_dp) * exp(ci * omega_x * x2) + &
                   (1.0_dp - ci * omega_x * x1) * exp(ci * omega_x * x1) &
                 ) &
                 / (- omega_x * omega_x)
-              Intx = Intx * (exp(ci * omega_y * y2) - exp(ci * omega_y * y1)) / (ci * omega_y)
+              int_x = int_x * (exp(ci * omega_y * y2) - exp(ci * omega_y * y1)) / (ci * omega_y)
 
-              Inty = 0.0_dp
-              Inty = Inty + (exp(ci * omega_x * x2) - exp(ci * omega_x * x1)) / (ci * omega_x)
-              Inty = Inty * &
+              int_y = 0.0_dp
+              int_y = int_y + (exp(ci * omega_x * x2) - exp(ci * omega_x * x1)) / (ci * omega_x)
+              int_y = int_y * &
                 ( &
                   (ci * omega_y * y2 - 1.0_dp) * exp(ci * omega_y * y2) + &
                   (1.0_dp - ci * omega_y * y1) * exp(ci * omega_y * y1) &
                 ) &
                 / (- omega_y * omega_y)
 
-              Intxy = 0.0_dp
-              Intxy = Intxy + &
+              int_xy = 0.0_dp
+              int_xy = int_xy + &
                 ( &
                   (ci * omega_x * x2 - 1.0_dp) * exp(ci * omega_x * x2) + &
                   (1.0_dp - ci * omega_x * x1) * exp(ci * omega_x * x1) &
                 ) &
                 / (- omega_x * omega_x)
-              Intxy = Intxy * &
+              int_xy = int_xy * &
                 ( &
                   (ci * omega_y * y2 - 1.0_dp) * exp(ci * omega_y * y2) + &
                   (1.0_dp - ci * omega_y * y1) * exp(ci * omega_y * y1) &
@@ -327,9 +327,9 @@ implicit none (type, external)
                 / (- omega_y * omega_y)
 
               res = res &
-                + (q11 - q12 - q21 + q22) * Intxy &
-                + (- q11 * y2 + q21 * y2 + q12 * y1 - q22 * y1) * Intx &
-                + (- q11 * x2 + q21 * x1 + q12 * x2 - q22 * x1) * Inty &
+                + (q11 - q12 - q21 + q22) * int_xy &
+                + (- q11 * y2 + q21 * y2 + q12 * y1 - q22 * y1) * int_x &
+                + (- q11 * x2 + q21 * x1 + q12 * x2 - q22 * x1) * int_y &
                 + (q11 * x2 * y2 - q21 * x1 * y2 - q12 * x2 * y1 + q22 * x1 * y1) * Int
             end do
           end do
@@ -358,32 +358,32 @@ implicit none (type, external)
             Int = Int + (exp(ci * omega_x * x2) - exp(ci * omega_x * x1)) / (ci * omega_x)
             Int = Int * (exp(ci * omega_y * y2) - exp(ci * omega_y * y1)) / (ci * omega_y)
 
-            Intx = 0.0_dp
-            Intx = Intx + &
+            int_x = 0.0_dp
+            int_x = int_x + &
               ( &
                 (ci * omega_x * x2 - 1.0_dp) * exp(ci * omega_x * x2) + &
                 (1.0_dp - ci * omega_x * x1) * exp(ci * omega_x * x1) &
               ) &
               / (- omega_x * omega_x)
-            Intx = Intx * (exp(ci * omega_y * y2) - exp(ci * omega_y * y1)) / (ci * omega_y)
+            int_x = int_x * (exp(ci * omega_y * y2) - exp(ci * omega_y * y1)) / (ci * omega_y)
 
-            Inty = 0.0_dp
-            Inty = Inty + (exp(ci * omega_x * x2) - exp(ci * omega_x * x1)) / (ci * omega_x)
-            Inty = Inty * &
+            int_y = 0.0_dp
+            int_y = int_y + (exp(ci * omega_x * x2) - exp(ci * omega_x * x1)) / (ci * omega_x)
+            int_y = int_y * &
               ( &
                 (ci * omega_y * y2 - 1.0_dp) * exp(ci * omega_y * y2) + &
                 (1.0_dp - ci * omega_y * y1) * exp(ci * omega_y * y1) &
               ) &
               / (- omega_y * omega_y)
 
-            Intxy = 0.0_dp
-            Intxy = Intxy + &
+            int_xy = 0.0_dp
+            int_xy = int_xy + &
               ( &
                 (ci * omega_x * x2 - 1.0_dp) * exp(ci * omega_x * x2) + &
                 (1.0_dp - ci * omega_x * x1) * exp(ci * omega_x * x1) &
               ) &
               / (- omega_x * omega_x)
-            Intxy = Intxy * &
+            int_xy = int_xy * &
               ( &
                 (ci * omega_y * y2 - 1.0_dp) * exp(ci * omega_y * y2) + &
                 (1.0_dp - ci * omega_y * y1) * exp(ci * omega_y * y1) &
@@ -391,9 +391,9 @@ implicit none (type, external)
               / (- omega_y * omega_y)
 
             res = res &
-              + (q11 - q12 - q21 + q22) * Intxy &
-              + (- q11 * y2 + q21 * y2 + q12 * y1 - q22 * y1) * Intx &
-              + (- q11 * x2 + q21 * x1 + q12 * x2 - q22 * x1) * Inty &
+              + (q11 - q12 - q21 + q22) * int_xy &
+              + (- q11 * y2 + q21 * y2 + q12 * y1 - q22 * y1) * int_x &
+              + (- q11 * x2 + q21 * x1 + q12 * x2 - q22 * x1) * int_y &
               + (q11 * x2 * y2 - q21 * x1 * y2 - q12 * x2 * y1 + q22 * x1 * y1) * Int
           end do
         end do

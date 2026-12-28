@@ -9,7 +9,7 @@ implicit none (type, external)
 
   module procedure solve
   use linear_algebra___matrix, only: trace, norm_matrix, cond, det, inverse, &
-    pseudo_inverse_moor_penrose_matrix, eigen_numbers, eigen_numbers_and_vectors, &
+    pseudo_inverse_moor_penrose_matrix, eigenvalues, eigenvalues_and_vectors, &
 
     matrix_norm_type_1, matrix_norm_type_2, matrix_norm_type_Frobenius, matrix_norm_type_Infinity, &
 
@@ -28,7 +28,7 @@ implicit none (type, external)
         call error%throw_if_not ( &
           where = module_name // "." // procedure_name, &
           kind_type = EXCEPTION_KIND_TYPE_ERROR, &
-          message = "det A /aprox 0", &
+          message = "det A /approx 0", &
           condition = abs(d) >= this%min_abs_A_det &
         )
       end block

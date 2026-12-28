@@ -1,5 +1,5 @@
 # ==========================================================
-# ADD DEPENDENCY THAT ABAUBLE ONLY FOR A CONCRETE LIBRARY
+# ADD DEPENDENCY THAT AVAILABLE ONLY FOR A CONCRETE LIBRARY
 # ==========================================================
 
 add_library(${ADDITIONAL_DEPENDENCY_NAME} STATIC IMPORTED)

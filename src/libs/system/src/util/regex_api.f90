@@ -24,7 +24,7 @@ private
   end type regex_api_type
 
   interface
-    !> check if a string marches a regular expresiion
+    !> check if a string marches a regular expression
     module subroutine regex_match(this, string, result, error)
     implicit none (type, external)
       class(regex_api_type), intent(in) :: this
@@ -51,7 +51,7 @@ private
       type(exception_type), intent(inout) :: error
     end subroutine regex_find_first_match
 
-    !> set a regex tring pattern
+    !> set a regex string pattern
     module subroutine compile_regex(this, regex_str, error)
     implicit none (type, external)
       class(regex_api_type), intent(inout) :: this

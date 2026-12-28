@@ -1,7 +1,7 @@
 @test
 module matrix_test
 use linear_algebra___matrix, only: trace, norm_matrix, cond, det, inverse, &
-    pseudo_inverse_moor_penrose_matrix, eigen_numbers, eigen_numbers_and_vectors, &
+    pseudo_inverse_moor_penrose_matrix, eigenvalues, eigenvalues_and_vectors, &
 
     matrix_norm_type_1, matrix_norm_type_2, matrix_norm_type_Frobenius, matrix_norm_type_Infinity, &
 
@@ -16,7 +16,7 @@ use, intrinsic :: iso_fortran_env, only: sp => real32, dp => real64, qp => real1
   i1 => int8, i2 => int16, i4 => int32, i8 => int64
 implicit none (type, external)
 public
-  character(len = *), parameter :: module_name = "lineral_algebra___matrix_test"
+  character(len = *), parameter :: module_name = "linear_algebra___matrix_test"
 contains
   @test
   subroutine trace_test()
@@ -703,7 +703,7 @@ contains
   end subroutine pseudo_inverse_moor_penrose_matrix_test
 
   @test
-  subroutine eigen_numbers_test_matrix_type_common()
+  subroutine eigenvalues_test_matrix_type_common()
   implicit none (type, external)
     type(exception_type) :: error
 
@@ -722,7 +722,7 @@ contains
     ], [4_i4, 3_i4], order = [2_i4, 1_i4])
     if (allocated(values)) deallocate(values)
     allocate(values(3_i4))
-    call eigen_numbers(a, values, matrix_type_common, error)
+    call eigenvalues(a, values, matrix_type_common, error)
     call check_if_error_is_thrown(error)
     call error%clear()
 
@@ -733,7 +733,7 @@ contains
     ], [3_i4, 3_i4], order = [2_i4, 1_i4])
     if (allocated(values)) deallocate(values)
     allocate(values(3_i4))
-    call eigen_numbers(a, values, matrix_type_common, error)
+    call eigenvalues(a, values, matrix_type_common, error)
     call check_if_error_is_not_thrown(error)
     call assertEqual( &
       expected = [ &
@@ -753,7 +753,7 @@ contains
     ], [3_i4, 3_i4], order = [2_i4, 1_i4])
     if (allocated(values)) deallocate(values)
     allocate(values(3_i4))
-    call eigen_numbers(a, values, matrix_type_common, error)
+    call eigenvalues(a, values, matrix_type_common, error)
     call check_if_error_is_not_thrown(error)
     call assertEqual( &
       expected = [ &
@@ -773,7 +773,7 @@ contains
     ], [3_i4, 3_i4], order = [2_i4, 1_i4])
     if (allocated(values)) deallocate(values)
     allocate(values(3_i4))
-    call eigen_numbers(a, values, matrix_type_common, error)
+    call eigenvalues(a, values, matrix_type_common, error)
     call check_if_error_is_not_thrown(error)
     call assertEqual( &
       expected = [ &
@@ -791,7 +791,7 @@ contains
     ], [1_i4, 1_i4], order = [2_i4, 1_i4])
     if (allocated(values)) deallocate(values)
     allocate(values(1_i4))
-    call eigen_numbers(a, values, matrix_type_common, error)
+    call eigenvalues(a, values, matrix_type_common, error)
     call check_if_error_is_not_thrown(error)
     call assertEqual( &
       expected = [(+ 3.0_dp, + 4.0_dp)], &
@@ -804,14 +804,14 @@ contains
     allocate(a(0_i4, 0_i4))
     if (allocated(values)) deallocate(values)
     allocate(values(0_i4))
-    call eigen_numbers(a, values, matrix_type_common, error)
+    call eigenvalues(a, values, matrix_type_common, error)
     call check_if_error_is_thrown(error)
     call error%clear()
 
     call check_if_error_is_not_thrown(error)
-  end subroutine eigen_numbers_test_matrix_type_common
+  end subroutine eigenvalues_test_matrix_type_common
   @test
-  subroutine eigen_numbers_test_matrix_type_hermitian()
+  subroutine eigenvalues_test_matrix_type_hermitian()
   implicit none (type, external)
     type(exception_type) :: error
 
@@ -830,7 +830,7 @@ contains
     ], [4_i4, 3_i4], order = [2_i4, 1_i4])
     if (allocated(values)) deallocate(values)
     allocate(values(3_i4))
-    call eigen_numbers(a, values, matrix_type_hermitian, error)
+    call eigenvalues(a, values, matrix_type_hermitian, error)
     call check_if_error_is_thrown(error)
     call error%clear()
 
@@ -841,7 +841,7 @@ contains
     ], [3_i4, 3_i4], order = [2_i4, 1_i4])
     if (allocated(values)) deallocate(values)
     allocate(values(3_i4))
-    call eigen_numbers(a, values, matrix_type_hermitian, error)
+    call eigenvalues(a, values, matrix_type_hermitian, error)
     call check_if_error_is_thrown(error)
     call error%clear()
 
@@ -852,7 +852,7 @@ contains
     ], [3_i4, 3_i4], order = [2_i4, 1_i4])
     if (allocated(values)) deallocate(values)
     allocate(values(3_i4))
-    call eigen_numbers(a, values, matrix_type_hermitian, error)
+    call eigenvalues(a, values, matrix_type_hermitian, error)
     call check_if_error_is_not_thrown(error)
     call assertEqual( &
       expected = [ &
@@ -870,7 +870,7 @@ contains
     ], [1_i4, 1_i4], order = [2_i4, 1_i4])
     if (allocated(values)) deallocate(values)
     allocate(values(1_i4))
-    call eigen_numbers(a, values, matrix_type_hermitian, error)
+    call eigenvalues(a, values, matrix_type_hermitian, error)
     call check_if_error_is_not_thrown(error)
     call assertEqual( &
       expected = [(+ 3.0_dp, + 0.0_dp)], &
@@ -883,15 +883,15 @@ contains
     allocate(a(0_i4, 0_i4))
     if (allocated(values)) deallocate(values)
     allocate(values(0_i4))
-    call eigen_numbers(a, values, matrix_type_hermitian, error)
+    call eigenvalues(a, values, matrix_type_hermitian, error)
     call check_if_error_is_thrown(error)
     call error%clear()
 
     call check_if_error_is_not_thrown(error)
-  end subroutine eigen_numbers_test_matrix_type_hermitian
+  end subroutine eigenvalues_test_matrix_type_hermitian
 
   @test
-  subroutine eigen_numbers_and_vectors_test_matrix_type_common()
+  subroutine eigenvalues_and_vectors_test_matrix_type_common()
   implicit none (type, external)
     type(exception_type) :: error
 
@@ -912,7 +912,7 @@ contains
     allocate(values(3_i4))
     if (allocated(vectors)) deallocate(vectors)
     allocate(vectors(3_i4, 3_i4))
-    call eigen_numbers_and_vectors(a, values, vectors, matrix_type_common, error)
+    call eigenvalues_and_vectors(a, values, vectors, matrix_type_common, error)
     call check_if_error_is_thrown(error)
     call error%clear()
 
@@ -925,7 +925,7 @@ contains
     allocate(values(3_i4))
     if (allocated(vectors)) deallocate(vectors)
     allocate(vectors(3_i4, 3_i4))
-    call eigen_numbers_and_vectors(a, values, vectors, matrix_type_common, error)
+    call eigenvalues_and_vectors(a, values, vectors, matrix_type_common, error)
     call check_if_error_is_not_thrown(error)
     call assertEqual( &
       expected = [ &
@@ -965,7 +965,7 @@ contains
     allocate(values(3_i4))
     if (allocated(vectors)) deallocate(vectors)
     allocate(vectors(3_i4, 3_i4))
-    call eigen_numbers_and_vectors(a, values, vectors, matrix_type_common, error)
+    call eigenvalues_and_vectors(a, values, vectors, matrix_type_common, error)
     call check_if_error_is_not_thrown(error)
     call assertEqual( &
       expected = [ &
@@ -1005,7 +1005,7 @@ contains
     allocate(values(3_i4))
     if (allocated(vectors)) deallocate(vectors)
     allocate(vectors(3_i4, 3_i4))
-    call eigen_numbers_and_vectors(a, values, vectors, matrix_type_common, error)
+    call eigenvalues_and_vectors(a, values, vectors, matrix_type_common, error)
     call check_if_error_is_not_thrown(error)
     call assertEqual( &
       expected = [ &
@@ -1043,7 +1043,7 @@ contains
     allocate(values(1_i4))
     if (allocated(vectors)) deallocate(vectors)
     allocate(vectors(1_i4, 1_i4))
-    call eigen_numbers_and_vectors(a, values, vectors, matrix_type_common, error)
+    call eigenvalues_and_vectors(a, values, vectors, matrix_type_common, error)
     call check_if_error_is_not_thrown(error)
     call assertEqual( &
       expected = [(+ 3.0_dp, + 4.0_dp)], &
@@ -1064,14 +1064,14 @@ contains
     allocate(values(0_i4))
     if (allocated(vectors)) deallocate(vectors)
     allocate(vectors(0_i4, 0_i4))
-    call eigen_numbers_and_vectors(a, values, vectors, matrix_type_common, error)
+    call eigenvalues_and_vectors(a, values, vectors, matrix_type_common, error)
     call check_if_error_is_thrown(error)
     call error%clear()
 
     call check_if_error_is_not_thrown(error)
-  end subroutine eigen_numbers_and_vectors_test_matrix_type_common
+  end subroutine eigenvalues_and_vectors_test_matrix_type_common
   @test
-  subroutine eigen_numbers_and_vectors_test_matrix_type_hermitian()
+  subroutine eigenvalues_and_vectors_test_matrix_type_hermitian()
   implicit none (type, external)
     type(exception_type) :: error
 
@@ -1092,7 +1092,7 @@ contains
     allocate(values(3_i4))
     if (allocated(vectors)) deallocate(vectors)
     allocate(vectors(3_i4, 3_i4))
-    call eigen_numbers_and_vectors(a, values, vectors, matrix_type_hermitian, error)
+    call eigenvalues_and_vectors(a, values, vectors, matrix_type_hermitian, error)
     call check_if_error_is_thrown(error)
     call error%clear()
 
@@ -1105,7 +1105,7 @@ contains
     allocate(values(3_i4))
     if (allocated(vectors)) deallocate(vectors)
     allocate(vectors(3_i4, 3_i4))
-    call eigen_numbers_and_vectors(a, values, vectors, matrix_type_hermitian, error)
+    call eigenvalues_and_vectors(a, values, vectors, matrix_type_hermitian, error)
     call check_if_error_is_thrown(error)
     call error%clear()
 
@@ -1118,7 +1118,7 @@ contains
     allocate(values(3_i4))
     if (allocated(vectors)) deallocate(vectors)
     allocate(vectors(3_i4, 3_i4))
-    call eigen_numbers_and_vectors(a, values, vectors, matrix_type_hermitian, error)
+    call eigenvalues_and_vectors(a, values, vectors, matrix_type_hermitian, error)
     call check_if_error_is_thrown(error)
     call error%clear()
 
@@ -1131,7 +1131,7 @@ contains
     allocate(values(3_i4))
     if (allocated(vectors)) deallocate(vectors)
     allocate(vectors(3_i4, 3_i4))
-    call eigen_numbers_and_vectors(a, values, vectors, matrix_type_hermitian, error)
+    call eigenvalues_and_vectors(a, values, vectors, matrix_type_hermitian, error)
     call check_if_error_is_not_thrown(error)
     call assertEqual( &
       expected = [ &
@@ -1179,7 +1179,7 @@ contains
     allocate(values(1_i4))
     if (allocated(vectors)) deallocate(vectors)
     allocate(vectors(1_i4, 1_i4))
-    call eigen_numbers_and_vectors(a, values, vectors, matrix_type_hermitian, error)
+    call eigenvalues_and_vectors(a, values, vectors, matrix_type_hermitian, error)
     call check_if_error_is_not_thrown(error)
     call assertEqual( &
       expected = [(+ 3.0_dp, + 0.0_dp)], &
@@ -1200,12 +1200,12 @@ contains
     allocate(values(0_i4))
     if (allocated(vectors)) deallocate(vectors)
     allocate(vectors(0_i4, 0_i4))
-    call eigen_numbers_and_vectors(a, values, vectors, matrix_type_hermitian, error)
+    call eigenvalues_and_vectors(a, values, vectors, matrix_type_hermitian, error)
     call check_if_error_is_thrown(error)
     call error%clear()
 
     call check_if_error_is_not_thrown(error)
-  end subroutine eigen_numbers_and_vectors_test_matrix_type_hermitian
+  end subroutine eigenvalues_and_vectors_test_matrix_type_hermitian
 
 
 
@@ -1237,7 +1237,7 @@ contains
   @before
   subroutine BeforeAll()
   implicit none (type, external)
-    print *, "srart tests"
+    print *, "start tests"
   end subroutine BeforeAll
 
   @after

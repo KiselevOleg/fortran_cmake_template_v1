@@ -520,7 +520,7 @@ implicit none (type, external)
       call error%throw ( &
         where = module_name // ".get_element_type", &
         kind_type = EXCEPTION_KIND_TYPE_ERROR, &
-        message = "unexcepted exception. unknown json type" &
+        message = "unexpected exception. unknown json type" &
         ! code = 0_i4 &
       )
     end select
@@ -906,7 +906,7 @@ implicit none (type, external)
 
     call this%json_impl%add(path, values)
 
-    call check_for_common_errors(this, ".array_put_rreal64", error)
+    call check_for_common_errors(this, ".array_put_real64", error)
   end procedure array_put_real32
   module procedure array_put_real64
     validation: block
@@ -1318,7 +1318,7 @@ implicit none (type, external)
         call this%is_boolean(path // "(1)", type_correct, error)
         if (error%has_thrown()) return
         call error%throw_if_not ( &
-          where = module_name // ".array_get_slogical", &
+          where = module_name // ".array_get_logical", &
           kind_type = EXCEPTION_KIND_TYPE_ERROR, &
           message = "the first element in the array has not a required type", &
           ! code = 0_i4, &

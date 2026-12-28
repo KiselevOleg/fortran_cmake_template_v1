@@ -1,10 +1,10 @@
 !> @author Haart
 !>
-!> integration element is a primitive compulting value of integral on an infinitive small step
+!> integration element is a primitive computing value of integral on an infinitive small step
 !>
 !> for example f(x_i) * dx for rectangle method
 !>
-!> or similar for trippetial and gauss methods
+!> or similar for trapezoidal and gauss methods
 module integration_element
 use integration_path_part, only: &
   integration_path_part_obj, &
@@ -24,7 +24,7 @@ private
   end type integration_element_obj
 
   abstract interface
-    !> compulting an inlegral value on a small linear path
+    !> computing an integral value on a small linear path
     recursive complex(dp) function run_type(this, func, a, b)
     import :: integration_element_obj, projection_function_type, dp
     implicit none (type, external)

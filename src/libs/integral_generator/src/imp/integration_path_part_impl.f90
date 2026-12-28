@@ -12,7 +12,7 @@ implicit none (type, external)
         condition = equals(start, end, 1d-12) &
     )
 
-    call this%set_boundary_points_preparate(start = start, end = end)
+    call this%set_boundary_points_prepare(start = start, end = end)
 
     this%start_point = start
     this%end_point = end

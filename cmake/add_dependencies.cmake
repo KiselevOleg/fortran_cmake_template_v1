@@ -1,11 +1,11 @@
 # ==========================================================
-# COMMON DPENDENCIES
+# COMMON DEPENDENCIES
 # ==========================================================
 
 find_package(Python3 REQUIRED)
 
 # ==========================================================
-# MANUAL DPENDENCIES
+# MANUAL DEPENDENCIES
 # ==========================================================
 
 function(add_external_dependency name script)
@@ -38,7 +38,7 @@ add_external_dependency(h5fortran_external_dependency_install h5fortran.sh)
 # install regex-fortran (regex expression)
 add_external_dependency(fortran_regex_external_dependency_install fortran_regex.sh)
 
-# install stdlib (standard library with some usefull operations)
+# install stdlib (standard library with some useful operations)
 add_external_dependency(stdlib_external_dependency_install stdlib.sh)
 
 # install Intel_one_MKL (blass lapack implementation)

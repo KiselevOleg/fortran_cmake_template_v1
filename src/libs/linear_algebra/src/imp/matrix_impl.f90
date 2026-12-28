@@ -243,11 +243,11 @@ implicit none (type, external)
     end block
   end procedure pseudo_inverse_moor_penrose_matrix
 
-  module procedure eigen_numbers
+  module procedure eigenvalues
   use linear_algebra___matrix_base, only: eye, diag, &
     is_square, is_symmetric, is_hermitian, is_diagonal, is_skew_symmetric
 
-    character(len = *), parameter :: procedure_name = "eigen_numbers"
+    character(len = *), parameter :: procedure_name = "eigenvalues"
 
     validation: block
       if (error%has_thrown()) return
@@ -301,12 +301,12 @@ implicit none (type, external)
         return
       end select
     end block
-  end procedure eigen_numbers
+  end procedure eigenvalues
 
-  module procedure eigen_numbers_and_vectors
+  module procedure eigenvalues_and_vectors
   use linear_algebra___matrix_base, only: eye, diag, &
     is_square, is_symmetric, is_hermitian, is_diagonal, is_skew_symmetric
-    character(len = *), parameter :: procedure_name = "eigen_numbers_and_vectors"
+    character(len = *), parameter :: procedure_name = "eigenvalues_and_vectors"
 
     validation: block
       if (error%has_thrown()) return
@@ -375,6 +375,6 @@ implicit none (type, external)
 
       vectors = transpose(vectors)
     end block
-  end procedure eigen_numbers_and_vectors
+  end procedure eigenvalues_and_vectors
 
 end submodule matrix_impl

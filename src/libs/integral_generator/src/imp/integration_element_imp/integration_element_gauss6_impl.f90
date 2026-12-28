@@ -11,7 +11,7 @@ implicit none (type, external)
 
   module procedure run
     real(dp), parameter :: domain(3) = [0.9324695142d0, 0.6612093864d0, 0.2386191861d0]
-    real(dp), parameter :: koef(3) = [0.1713244924d0, 0.3607615730d0, 0.4679139346d0]
+    real(dp), parameter :: coef(3) = [0.1713244924d0, 0.3607615730d0, 0.4679139346d0]
 
     interface
       function func(x)
@@ -32,12 +32,12 @@ implicit none (type, external)
     )
 
     res = 0d0
-    res = res + koef(3) * func(unnorm(a, b, - domain(3)))
-    res = res + koef(2) * func(unnorm(a, b, - domain(2)))
-    res = res + koef(1) * func(unnorm(a, b, - domain(1)))
-    res = res + koef(1) * func(unnorm(a, b, domain(1)))
-    res = res + koef(2) * func(unnorm(a, b, domain(2)))
-    res = res + koef(3) * func(unnorm(a, b, domain(3)))
+    res = res + coef(3) * func(unnorm(a, b, - domain(3)))
+    res = res + coef(2) * func(unnorm(a, b, - domain(2)))
+    res = res + coef(1) * func(unnorm(a, b, - domain(1)))
+    res = res + coef(1) * func(unnorm(a, b, domain(1)))
+    res = res + coef(2) * func(unnorm(a, b, domain(2)))
+    res = res + coef(3) * func(unnorm(a, b, domain(3)))
     res = res * 0.5d0 * (b - a)
 
     contains

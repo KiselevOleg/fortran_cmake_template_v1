@@ -479,7 +479,7 @@ contains
     )
 
 
-    call json_api%exists("donot_exists", res, error)
+    call json_api%exists("do_not_exists", res, error)
     call check_if_error_is_not_thrown(error)
     call assertEqual(&
       expected = .false., &
@@ -519,7 +519,7 @@ contains
       message = "incorrect result" &
     )
 
-    call json_api%exists("profile.skills.donot_exists", res, error)
+    call json_api%exists("profile.skills.do_not_exists", res, error)
     call check_if_error_is_not_thrown(error)
     call assertEqual(&
       expected = .false., &
@@ -1216,7 +1216,7 @@ contains
   @before
   subroutine BeforeAll()
   implicit none (type, external)
-    print *, "srart tests"
+    print *, "start tests"
   end subroutine BeforeAll
 
   @after

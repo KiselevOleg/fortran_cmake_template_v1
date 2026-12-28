@@ -124,8 +124,8 @@ private
       real(dp), intent(in) :: omega_x
       real(dp), intent(in) :: omega_y
       !> if present and .true then
-      !> integral is alculated on domain  that dublicated on all 4 coordinate quarters
-      !> and without it othewise
+      !> integral is calculated on domain  that duplicated on all 4 coordinate quarters
+      !> and without it otherwise
       !>
       !> the function is extended to the additional domains by central symmetry
       !> with respect to the origin e. i. f(x,y)=f(x,-y)=f(-x,y)=f(-x,-y)

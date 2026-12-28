@@ -55,6 +55,6 @@ implicit none (type, external)
     end associate
   end procedure end_projection_point
 
-  module procedure set_boundary_points_preparate
-  end procedure set_boundary_points_preparate
+  module procedure set_boundary_points_prepare
+  end procedure set_boundary_points_prepare
 end submodule integration_path_part_line_impl

@@ -4,7 +4,7 @@
 
 message(STATUS "Build Type: ${CMAKE_BUILD_TYPE}")
 
-message(STATUS "Enable Preproccessor: ${ENABLE_PREPROCESSOR_STATE}")
+message(STATUS "Enable Preprocessor: ${ENABLE_PREPROCESSOR_STATE}")
 message(STATUS "Enable native compilation: ${ENABLE_NATIVE_COMPILATION}")
 
 message(STATUS "Enable OpenMP: ${ENABLE_OPENMP}")
