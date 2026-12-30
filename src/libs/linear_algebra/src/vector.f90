@@ -44,7 +44,7 @@ private
     impure module subroutine norm_vector(vector, vector_norm_type, res, error, p)
     implicit none (type, external)
       complex(dp), intent(in) :: vector(:)
-      !> enum (see public constants in this module)
+      !> enum (see public contrants in this module)
       integer(i4), intent(in) :: vector_norm_type
       real(dp), intent(out) :: res
       type(exception_type), intent(inout) :: error

@@ -18,7 +18,7 @@ private
   integer(i4), parameter, public :: matrix_norm_type_1 = 1_i4 ! nrm = mnorm(A, 1)
   !> ||A||_2 = max_{x/=0} ||Ax||_2 / ||x||_2
   !>
-  !> ||A||_2 = sqrt(lambda_max(A^* A)), lambda - an eigenvector
+  !> ||A||_2 = sqrt(lambda_max(A^* A)), lambda - an eigen vector
   integer(i4), parameter, public :: matrix_norm_type_2 = 2_i4 ! nrm = mnorm(A, 2)
   !> ||A||_For = sqrt(sum_i sum_j |a_ij| ^ 2)
   integer(i4), parameter, public :: matrix_norm_type_Frobenius = 3_i4 ! nrm = mnorm(A, 'Frobenius')
@@ -43,7 +43,7 @@ private
     implicit none (type, external)
       complex(dp), intent(in) :: matrix(:, :)
       real(dp), intent(out) :: res
-      !> enum (see public constants in this module)
+      !> enum (see public contrants in this module)
       integer(i4), intent(in) :: matrix_norm_type
       type(exception_type), intent(inout) :: error
     end subroutine norm_matrix
@@ -54,7 +54,7 @@ private
     implicit none (type, external)
       complex(dp), intent(in) :: matrix(:, :)
       real(dp), intent(out) :: res
-      !> enum (see public constants in this module)
+      !> enum (see public contrants in this module)
       integer(i4), intent(in) :: matrix_norm_type
       type(exception_type), intent(inout) :: error
     end subroutine cond
@@ -81,25 +81,25 @@ private
       type(exception_type), intent(inout) :: error
     end subroutine pseudo_inverse_moor_penrose_matrix
 
-    !> get eigenvalues for a given square matrix
+    !> get eigen numbers for a given square matrix
     impure module subroutine eigenvalues(matrix, values, matrix_type, error)
     implicit none (type, external)
       complex(dp), intent(in) :: matrix(:, :)
       complex(dp), intent(out) :: values(size(matrix, 1_i4))
       type(exception_type), intent(inout) :: error
-      !> enum (see public constants in this module)
+      !> enum (see public contrants in this module)
       !>
       !> common as default
       integer(i4), optional, intent(in) :: matrix_type
     end subroutine eigenvalues
-    !> get eigenvalues and corresponding eigenvectors for a given square matrix
+    !> get eigen numbers and corresponding eigenvectors for a given square matrix
     impure module subroutine eigenvalues_and_vectors(matrix, values, vectors, matrix_type, error)
     implicit none (type, external)
       complex(dp), intent(inout) :: matrix(:, :)
       complex(dp), intent(out) :: values(size(matrix, 1_i4))
-      !> vector(i, j) - j-th component of i-th vector (vector that corresponds values(i))
+      !> vector(i, j) - j-th component of i-th vector (vector that coresponds values(i))
       complex(dp), intent(out) :: vectors(size(matrix, 1_i4), size(matrix, 2_i4))
-      !> enum (see public constants in this module)
+      !> enum (see public contrants in this module)
       !>
       !> common as default
       integer(i4), optional, intent(in) :: matrix_type

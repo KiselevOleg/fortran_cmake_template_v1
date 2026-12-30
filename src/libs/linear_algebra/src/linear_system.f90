@@ -16,6 +16,7 @@ private
     real(dp) :: min_abs_A_det = 1.0e-4_dp
     real(dp) :: max_A_cond = 1.0e3_dp
     logical :: use_cond_check = .false.
+    logical :: use_det_check = .true.
   contains
     procedure, public, pass(this) :: solve
 
@@ -27,6 +28,9 @@ private
 
     procedure, public, pass(this) :: get_use_cond_check
     procedure, public, pass(this) :: set_use_cond_check
+
+    procedure, public, pass(this) :: get_use_det_check
+    procedure, public, pass(this) :: set_use_det_check
   end type linear_system_solver
 
   interface
@@ -68,14 +72,14 @@ private
     end subroutine set_max_A_cond
 
     !> If true then cond value check is performed
-    !> (consider it is heavy operation for more safety
+    !> (consider it is heavy operation for more satisfy
     !> that can increase performance time several times)
     pure logical module function get_use_cond_check(this) result(res)
     implicit none (type, external)
       class(linear_system_solver), intent(in) :: this
     end function get_use_cond_check
     !> If true then cond value check is performed
-    !> (consider it is heavy operation for more safety
+    !> (consider it is heavy operation for more satisfy
     !> that can increase performance time several times)
     pure module subroutine set_use_cond_check(this, value, error)
     implicit none (type, external)
@@ -83,5 +87,18 @@ private
       logical, intent(in) :: value
       type(exception_type), intent(inout) :: error
     end subroutine set_use_cond_check
+
+    !> If true then det value check is performed
+    pure logical module function get_use_det_check(this) result(res)
+    implicit none (type, external)
+      class(linear_system_solver), intent(in) :: this
+    end function get_use_det_check
+    !> If true then det value check is performed
+    pure module subroutine set_use_det_check(this, value, error)
+    implicit none (type, external)
+      class(linear_system_solver), intent(inout) :: this
+      logical, intent(in) :: value
+      type(exception_type), intent(inout) :: error
+    end subroutine set_use_det_check
   end interface
 end module linear_system

@@ -20,19 +20,21 @@ implicit none (type, external)
     validation: block
       if (error%has_thrown()) return
 
-      block
-        complex(dp) :: d
+      if (this%use_det_check) then
+        block
+          complex(dp) :: d
 
-        call det(A, d, error)
+          call det(A, d, error)
 
-        call error%throw_if_not ( &
-          where = module_name // "." // procedure_name, &
-          kind_type = EXCEPTION_KIND_TYPE_ERROR, &
-          message = "det A /approx 0", &
-          condition = abs(d) >= this%min_abs_A_det &
-        )
-        if (error%has_thrown()) return
-      end block
+          call error%throw_if_not ( &
+            where = module_name // "." // procedure_name, &
+            kind_type = EXCEPTION_KIND_TYPE_ERROR, &
+            message = "det A /approx 0", &
+            condition = abs(d) >= this%min_abs_A_det &
+          )
+          if (error%has_thrown()) return
+        end block
+      end if
 
       if (this%use_cond_check) then
         block
@@ -143,4 +145,27 @@ implicit none (type, external)
       this%use_cond_check = value
     end block
   end procedure set_use_cond_check
+
+  module procedure get_use_det_check
+    character(len = *), parameter :: procedure_name = "get_use_det_check"
+
+    ! validation: block
+    !   if (error%has_thrown()) return
+    ! end block validation
+
+    block
+      res = this%use_det_check
+    end block
+  end procedure get_use_det_check
+  module procedure set_use_det_check
+    character(len = *), parameter :: procedure_name = "set_use_det_check"
+
+    validation: block
+      if (error%has_thrown()) return
+    end block validation
+
+    block
+      this%use_det_check = value
+    end block
+  end procedure set_use_det_check
 end submodule linear_system_impl
