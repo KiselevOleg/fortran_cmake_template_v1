@@ -31,6 +31,7 @@ implicit none (type, external)
           message = "det A /approx 0", &
           condition = abs(d) >= this%min_abs_A_det &
         )
+        if (error%has_thrown()) return
       end block
 
       if (this%use_cond_check) then
